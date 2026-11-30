@@ -9,6 +9,9 @@ export type AiMsg = {
   role: "user" | "assistant";
   content: string;
   sources?: AiSource[];
+  references?: Array<{ category: string; label: string }>;
+  slashSections?: string[];
+  attachments?: Array<{ name: string; kind: "image" | "pdf" | "text" }>;
 };
 export type AiConvo = {
   id: string;
