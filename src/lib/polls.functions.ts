@@ -107,10 +107,17 @@ export const votePoll = createServerFn({ method: "POST" })
     let rewarded = false;
     if (poll.is_admin) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("card_packs").insert({
-        user_id: context.userId, source: "poll", card_count: 1,
-      });
-      rewarded = true;
+      const { error: claimError } = await supabaseAdmin
+        .from("poll_reward_claims")
+        .insert({ poll_id: data.poll_id, user_id: context.userId });
+      if (!claimError) {
+        await supabaseAdmin.from("card_packs").insert({
+          user_id: context.userId, source: "poll", card_count: 1,
+        });
+        rewarded = true;
+      } else if (claimError.code !== "23505") {
+        throw claimError;
+      }
     }
     return { ok: true, rewarded };
   });

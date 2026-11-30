@@ -25,7 +25,7 @@ export const searchClubs = createServerFn({ method: "POST" })
 
 export const joinByCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ code: z.string().regex(/^\d{6}$/) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ code: z.string().trim().min(6).max(32).regex(/^[A-Za-z0-9-]+$/) }).parse(d))
   .handler(async ({ data, context }) => (await import("./clubs.server")).joinByCode(context.userId, data.code));
 
 export const joinPublicClub = createServerFn({ method: "POST" })
@@ -61,7 +61,7 @@ export const postClubMessage = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => Id.extend({
     body: z.string().max(2000).default(""),
     media: z.object({
-      url: z.string().url(),
+      storageKey: z.string().min(1).max(500),
       type: z.enum(["image", "audio", "video"]),
       duration: z.number().int().min(0).max(3600).nullable().optional(),
     }).nullable().optional(),
@@ -117,7 +117,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   .handler(async ({ context }) => (await import("./clubs.server")).markAllRead(context.userId));
 
 export const previewClubByCode = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ code: z.string().regex(/^\d{6}$/) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ code: z.string().trim().min(6).max(32).regex(/^[A-Za-z0-9-]+$/) }).parse(d))
   .handler(async ({ data }) => (await import("./clubs.server")).previewClubByCode(data.code));
 
 export const myClubMembership = createServerFn({ method: "POST" })

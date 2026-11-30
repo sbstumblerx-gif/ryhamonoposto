@@ -1,5 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_drivers",
@@ -9,9 +10,9 @@ export default defineTool({
     limit: z.number().int().min(1).max(100).default(50).describe("Maximum drivers returned (1–100)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("drivers")
+  handler: async ({ limit }, ctx) => {
+    const supabase = supabaseForUser(ctx);
+    const { data, error } = await supabase.from("drivers")
       .select("slug, name, number, flag, current_team_slug, current_contract_until")
       .order("name").limit(limit);
     if (error) throw new ToolError("Could not read public drivers.");

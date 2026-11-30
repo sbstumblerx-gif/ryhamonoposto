@@ -1,23 +1,25 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const Engine = z.enum(["Mercedes-AMG", "Honda", "Audi", "Ferrari", "Renault", "Epic PT"]);
 const CircuitStatus = z.enum(["active", "expired", "unknown"]);
 
-export const listCircuitContracts = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [{ data, error }, { data: activeSeason, error: activeSeasonError }] = await Promise.all([
-    supabaseAdmin.from("circuit_contracts").select("id,slug,name,contract_status,contract_start_year,contract_year").order("id"),
-    supabaseAdmin.from("seasons").select("sort_order").eq("is_active", true).maybeSingle(),
-  ]);
-  if (error) throw error;
-  if (activeSeasonError) throw activeSeasonError;
-  const activeYear = activeSeason?.sort_order ?? null;
-  return (data ?? []).map(row => ({
-    ...row,
-    contract_status: row.contract_year == null ? "unknown" : activeYear != null && row.contract_year < activeYear ? "expired" : "active",
-  }));
-});
+export const listCircuitContracts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [{ data, error }, { data: activeSeason, error: activeSeasonError }] = await Promise.all([
+      context.supabase.from("circuit_contracts").select("id,slug,name,contract_status,contract_start_year,contract_year").order("id"),
+      context.supabase.from("seasons").select("sort_order").eq("is_active", true).maybeSingle(),
+    ]);
+    if (error) throw error;
+    if (activeSeasonError) throw activeSeasonError;
+    const activeYear = activeSeason?.sort_order ?? null;
+    return (data ?? []).map(row => ({
+      ...row,
+      contract_status: row.contract_year == null ? "unknown" : activeYear != null && row.contract_year < activeYear ? "expired" : "active",
+    }));
+  });
 
 export const updateCircuitContract = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({

@@ -956,6 +956,32 @@ export type Database = {
           },
         ]
       }
+      poll_reward_claims: {
+        Row: {
+          created_at: string
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          poll_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_reward_claims_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       poll_votes: {
         Row: {
           created_at: string

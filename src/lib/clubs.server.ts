@@ -52,9 +52,37 @@ async function notify(db: Admin, rows: { user_id: string; type: string; title: s
   await db.from("notifications").insert(rows.map(r => ({ ...r, body: r.body ?? "", club_id: r.club_id ?? null })));
 }
 
+const CLUB_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CLUB_MEDIA_SIGNED_TTL_SECONDS = 60 * 15;
+
+function randomClubCode(length = 16): string {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (const byte of bytes) out += CLUB_CODE_ALPHABET[byte & 31];
+  return out;
+}
+
+async function resolveClubMediaUrl(db: Admin, mediaUrl: string | null): Promise<string | null> {
+  if (!mediaUrl) return null;
+  let storagePath: string | null = null;
+  if (mediaUrl.startsWith("storage:")) {
+    storagePath = mediaUrl.slice("storage:".length);
+  } else {
+    const match = mediaUrl.match(/\/storage\/v1\/object\/sign\/media\/([^?]+)/);
+    if (match?.[1]) {
+      const decoded = decodeURIComponent(match[1]);
+      if (decoded.startsWith("clubs/") || decoded.startsWith("users/")) storagePath = decoded;
+    }
+  }
+  if (!storagePath) return mediaUrl;
+  const { data } = await db.storage.from("media").createSignedUrl(storagePath, CLUB_MEDIA_SIGNED_TTL_SECONDS);
+  return data?.signedUrl ?? null;
+}
+
 async function uniqueCode(db: Admin): Promise<string> {
   for (let i = 0; i < 20; i++) {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = randomClubCode(16);
     const { data } = await db.from("clubs").select("id").eq("code", code).maybeSingle();
     if (!data) return code;
   }
@@ -118,7 +146,8 @@ async function joinClub(db: Admin, club: any, userId: string) {
 
 export async function joinByCode(userId: string, code: string) {
   const db = await admin();
-  const { data: club } = await db.from("clubs").select("*").eq("code", code).maybeSingle();
+  const normalized = code.trim().toUpperCase();
+  const { data: club } = await db.from("clubs").select("*").eq("code", normalized).maybeSingle();
   if (!club) throw new Error("Klubia ei löytynyt tällä koodilla");
   return joinClub(db, club, userId);
 }
@@ -182,21 +211,29 @@ export async function listMessages(userId: string, clubId: string) {
     else arr.push({ emoji: r.emoji, count: 1, mine: r.user_id === userId });
     byMsg.set(r.message_id, arr);
   }
-  return (msgs ?? []).map(m => ({
+  return Promise.all((msgs ?? []).map(async (m) => ({
     ...m,
+    media_url: await resolveClubMediaUrl(db, m.media_url),
     display_name: m.is_ai ? "RyhäAI" : (profiles.get(m.user_id)?.display_name ?? "Vierailija"),
     avatar_url: m.is_ai ? "emoji:🤖" : (profiles.get(m.user_id)?.avatar_url ?? null),
     club_tag: m.is_ai ? null : (profiles.get(m.user_id)?.club_tag ?? null),
     club_tag_emoji: m.is_ai ? null : (profiles.get(m.user_id)?.club_tag_emoji ?? null),
     club_tag_club_id: m.is_ai ? null : (profiles.get(m.user_id)?.club_tag_club_id ?? null),
     reactions: byMsg.get(m.id) ?? [],
-  }));
+  })));
 }
 
-export async function postMessage(userId: string, clubId: string, body: string, media?: { url: string; type: "image" | "audio" | "video"; duration?: number | null }) {
+export async function postMessage(userId: string, clubId: string, body: string, media?: { storageKey?: string; url?: string; type: "image" | "audio" | "video"; duration?: number | null }) {
   const db = await admin();
   await requireRole(db, clubId, userId, ["owner", "moderator", "member"]);
-  const { data: msg, error } = await db.from("club_messages").insert({ club_id: clubId, user_id: userId, body, media_url: media?.url ?? null, media_type: media?.type ?? null, media_duration: media?.duration ?? null }).select().single();
+  let storedMediaUrl: string | null = null;
+  if (media?.storageKey) {
+    if (!media.storageKey.startsWith(`clubs/${clubId}/`)) throw new Error("Virheellinen liitepolku");
+    storedMediaUrl = `storage:${media.storageKey}`;
+  } else if (media?.url) {
+    storedMediaUrl = media.url;
+  }
+  const { data: msg, error } = await db.from("club_messages").insert({ club_id: clubId, user_id: userId, body, media_url: storedMediaUrl, media_type: media?.type ?? null, media_duration: media?.duration ?? null }).select().single();
   if (error) throw error;
   const { data: members } = await db.from("club_members").select("user_id").eq("club_id", clubId);
   const profiles = await profileMap(db, (members ?? []).map(m => m.user_id));
@@ -312,7 +349,8 @@ export async function markAllRead(userId: string) {
 
 export async function previewClubByCode(code: string) {
   const db = await admin();
-  const { data: club } = await db.from("clubs").select("id, name, description, code, visibility, require_approval").eq("code", code).maybeSingle();
+  const normalized = code.trim().toUpperCase();
+  const { data: club } = await db.from("clubs").select("id, name, description, code, visibility, require_approval").eq("code", normalized).maybeSingle();
   if (!club) throw new Error("Klubia ei löytynyt tällä kutsulinkillä");
   const counts = await memberCounts(db, [club.id]);
   return { id: club.id, name: club.name, description: club.description, code: club.code, require_approval: club.require_approval, members: counts.get(club.id) ?? 0, max_members: MAX_MEMBERS };

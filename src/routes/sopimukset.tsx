@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { listDrivers, listTeams } from "@/lib/content.functions";
 import { getActiveSeason } from "@/lib/seasons.functions";
 import { updateDriverContract } from "@/lib/driver-contract.functions";
 import { listCircuitContracts, updateCircuitContract, updateTeamEngine, engineOptions } from "@/lib/contract-resources.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { colorFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { toast } from "sonner";
@@ -120,9 +122,15 @@ export function ContractsPage() {
   const admin = useAdmin();
   const [tab, setTab] = useState<Tab>("drivers");
   const [sort, setSort] = useState<SortMode>("expiring");
+  const [uid, setUid] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUid(s?.user?.id ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
   const driversQ = useQuery({ queryKey: ["contracts-drivers"], queryFn: () => driversFn() });
   const teamsQ = useQuery({ queryKey: ["contracts-teams"], queryFn: () => teamsFn() });
-  const circuitsQ = useQuery({ queryKey: ["contracts-circuits"], queryFn: () => circuitsFn() });
+  const circuitsQ = useQuery({ queryKey: ["contracts-circuits", uid], queryFn: () => circuitsFn(), enabled: !!uid });
   const activeSeasonQ = useQuery({ queryKey: ["active-season"], queryFn: () => activeSeasonFn(), staleTime: 30_000 });
 
   const teams = teamsQ.data ?? [];
@@ -163,7 +171,7 @@ export function ContractsPage() {
   }
 
   const loading = tab === "drivers" ? driversQ.isLoading || teamsQ.isLoading :
-    tab === "engines" ? teamsQ.isLoading : circuitsQ.isLoading;
+    tab === "engines" ? teamsQ.isLoading : (!!uid && circuitsQ.isLoading);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -293,10 +301,22 @@ export function ContractsPage() {
             <div className="font-display uppercase tracking-widest text-sm">Ratojen sopimukset</div>
             <div className="text-xs text-muted-foreground mt-1">Admin määrittää jokaiselle radalle, onko sopimus voimassa vai jo umpeutunut.</div>
           </div>
-          <div className="space-y-3">
-            {circuits.map((circuit: any) => <CircuitContract key={circuit.slug} circuit={circuit} admin={admin.isAdmin}
-              onSaved={() => qc.invalidateQueries({ queryKey: ["contracts-circuits"] })} activeYear={activeYear} />)}
-          </div>
+          {!uid ? (
+            <div className="card-dark p-6 text-center space-y-3">
+              <p className="text-sm text-muted-foreground">Kirjaudu sisään nähdäksesi ratojen sopimustiedot.</p>
+              <button
+                onClick={() => lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/sopimukset" })}
+                className="bg-primary text-primary-foreground rounded px-4 py-2 text-xs font-display uppercase tracking-widest"
+              >
+                Kirjaudu Googlella
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {circuits.map((circuit: any) => <CircuitContract key={circuit.slug} circuit={circuit} admin={admin.isAdmin}
+                onSaved={() => qc.invalidateQueries({ queryKey: ["contracts-circuits"] })} activeYear={activeYear} />)}
+            </div>
+          )}
         </>
       )}
     </div>

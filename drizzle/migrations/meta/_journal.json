@@ -15,6 +15,13 @@
       "when": 1792560322367,
       "tag": "0001_restrict_aggregate_function_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796052522498,
+      "tag": "0002_harden_rewards_profiles_predictions",
+      "breakpoints": true
     }
   ]
 }

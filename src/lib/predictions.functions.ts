@@ -43,7 +43,7 @@ export const submitPrediction = createServerFn({ method: "POST" })
     if (!session || session.status !== "upcoming" || deadlinePassed(session.closes_at)) throw new Error("Veikkaus on suljettu");
     const { data: row, error } = await context.supabase
       .from("predictions")
-      .upsert({ session_id: data.session_id, user_id: context.userId, top3: data.top3, points: 0 }, { onConflict: "session_id,user_id" })
+      .upsert({ session_id: data.session_id, user_id: context.userId, top3: data.top3 }, { onConflict: "session_id,user_id" })
       .select()
       .single();
     if (error) throw error;

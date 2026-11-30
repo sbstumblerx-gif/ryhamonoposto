@@ -1,4 +1,5 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
+import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "get_latest_race",
@@ -6,9 +7,9 @@ export default defineTool({
   description: "Read the most recently updated public race result or qualifying report.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("races")
+  handler: async (_args, ctx) => {
+    const supabase = supabaseForUser(ctx);
+    const { data, error } = await supabase.from("races")
       .select("slug, name, flag, race_date, round_number, qualifying_content, race_content, qualifying_updated_at, race_updated_at, updated_at")
       .order("updated_at", { ascending: false }).limit(50);
     if (error) throw new ToolError("Could not read the latest race.");

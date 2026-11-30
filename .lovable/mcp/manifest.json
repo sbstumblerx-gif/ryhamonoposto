@@ -3,12 +3,16 @@
   "sdk_version": "3.0.0",
   "path": "/mcp",
   "auth": {
-    "type": "none"
+    "type": "oauth",
+    "issuer": "https://nfukkcipyjrcpcltvklq.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
   },
   "mcp": {
     "server": {
       "name": "ryh-monoposto",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "title": "RyhäMonoposto"
     },
     "tools": [
@@ -255,7 +259,7 @@
       {
         "name": "read_public_data",
         "title": "Julkinen data",
-        "description": "Read-only access to any public RyhäMonoposto dataset (all text and public content). Tables: teams, drivers, races, race_sessions, race_extra_sessions, seasons, news, highlights, media_items, stats_pages, graphs, circuit_contracts, comments, polls, poll_options, prediction_sessions, cards, official_entity_posts. Use offset to page through rows.",
+        "description": "Read-only access to any public RyhäMonoposto dataset (all text and public content). Tables: teams, drivers, races, race_sessions, race_extra_sessions, seasons, news, highlights, media_items, stats_pages, graphs, comments, polls, poll_options, prediction_sessions, cards. Use offset to page through rows.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -278,13 +282,11 @@
                 "media_items",
                 "stats_pages",
                 "graphs",
-                "circuit_contracts",
                 "comments",
                 "polls",
                 "poll_options",
                 "prediction_sessions",
-                "cards",
-                "official_entity_posts"
+                "cards"
               ],
               "description": "Public dataset to read."
             },

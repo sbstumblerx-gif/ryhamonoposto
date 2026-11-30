@@ -1,15 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { compareRaceOrder } from "./stats-compute";
 
-const ChatMessage = z.object({
-  role: z.enum(["user", "assistant"]),
-  content: z.string().min(1).max(4000),
-});
-
-const sourceSchema = z.object({
-  title: z.string().min(1).max(160),
-  url: z.string().min(1).max(500),
+const AiChatInput = z.object({
+  prompt: z.string().trim().min(1).max(4000),
+  previousQuestions: z.array(z.string().trim().min(1).max(1000)).max(8).optional(),
+  pageContext: z.string().max(500).optional(),
 });
 
 function parseAiPayload(raw: string) {
@@ -53,10 +50,8 @@ function parseAiPayload(raw: string) {
 }
 
 export const aiChat = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({
-    messages: z.array(ChatMessage).min(1).max(12),
-    pageContext: z.string().max(500).optional(),
-  }).parse(d))
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => AiChatInput.parse(d))
   .handler(async ({ data }) => {
     const key = process.env.GOOGLE_AI_API_KEY;
     if (!key) throw new Error("Google AI Studio -avain puuttuu.");
@@ -110,10 +105,14 @@ Kilpailujen järjestys: kilpailut on annettu jo oikeassa kronologisessa järjest
 
 Lähteet: sinulla on käytössäsi alla oleva sourceCatalog. Vastauksen lopussa ei tarvitse kirjoittaa lähdeluetteloa. Palauta aina vain JSON muodossa {"answer":"...","sourceKeys":["driver:slug","race:slug",...]}. sourceKeys-listaan valitse vain ne lähteet, joiden sisältöön oikeasti perustit vastauksesi. Jos vastaus perustuu useaan kohteeseen, listaa kaikki olennaiset lähteet. Älä keksi sourceKey-arvoja. Jos et käyttänyt tiettyä lähdettä, jätä se pois.${contextLine}`;
 
+    const historyBlock = data.previousQuestions?.length
+      ? `Aiemmat kysymykseni tässä keskustelussa:\n${data.previousQuestions.map((q, idx) => `${idx + 1}. ${q}`).join("\n")}\n\n`
+      : "";
+
     const messages = [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: [{ type: "text", text: `Sivuston tämänhetkinen data:\n${JSON.stringify(corpus).slice(0, 70000)}\n\nsourceCatalog:\n${JSON.stringify(sourceCatalog)}` }, ...imageBlocks] },
-      ...data.messages.map((message) => ({ role: message.role, content: message.content })),
+      { role: "system" as const, content: systemPrompt },
+      { role: "user" as const, content: [{ type: "text", text: `Sivuston tämänhetkinen data:\n${JSON.stringify(corpus).slice(0, 70000)}\n\nsourceCatalog:\n${JSON.stringify(sourceCatalog)}` }, ...imageBlocks] },
+      { role: "user" as const, content: `${historyBlock}Uusi kysymys:\n${data.prompt}` },
     ];
 
     const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {

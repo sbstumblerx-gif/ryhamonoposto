@@ -1,5 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "list_calendar_sessions",
@@ -10,13 +11,13 @@ export default defineTool({
     month: z.number().int().min(1).max(12).describe("Calendar month (1–12)."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ year, month }) => {
+  handler: async ({ year, month }, ctx) => {
     const start = `${year}-${String(month).padStart(2, "0")}-01`;
     const nextMonth = month === 12 ? 1 : month + 1;
     const nextYear = month === 12 ? year + 1 : year;
     const end = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01`;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await (supabaseAdmin as any).from("race_sessions")
+    const supabase = supabaseForUser(ctx);
+    const { data, error } = await (supabase as any).from("race_sessions")
       .select("id, session_type, session_date, race:races(slug, name, flag, round_number)")
       .gte("session_date", start).lt("session_date", end).order("session_date").limit(100);
     if (error) throw new ToolError("Could not read public calendar sessions.");

@@ -1,34 +1,35 @@
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { uploadUserMedia } from "@/lib/upload.functions";
+import { uploadClubMedia } from "@/lib/upload.functions";
 import { fileToBase64 } from "@/lib/file-base64";
 
-type Media = { url: string; type: "image" | "audio" | "video"; duration?: number | null };
+type MediaPayload = { storageKey: string; type: "image" | "audio" | "video"; duration?: number | null };
+type PreviewMedia = MediaPayload & { previewUrl: string };
 
-function kindOf(mime: string): Media["type"] | null {
+function kindOf(mime: string): MediaPayload["type"] | null {
   if (mime.startsWith("image/")) return "image";
   if (mime.startsWith("audio/")) return "audio";
   if (mime.startsWith("video/")) return "video";
   return null;
 }
 
-export function ClubComposer({ onSend }: { onSend: (body: string, media?: Media | null) => Promise<void> }) {
-  const upload = useServerFn(uploadUserMedia);
+export function ClubComposer({ clubId, onSend }: { clubId: string; onSend: (body: string, media?: MediaPayload | null) => Promise<void> }) {
+  const upload = useServerFn(uploadClubMedia);
   const [text, setText] = useState("");
-  const [media, setMedia] = useState<Media | null>(null);
+  const [media, setMedia] = useState<PreviewMedia | null>(null);
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const recRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  async function put(blob: Blob, filename: string, type: Media["type"], duration?: number) {
+  async function put(blob: Blob, filename: string, type: MediaPayload["type"], duration?: number) {
     setBusy(true);
     try {
       const base64 = await fileToBase64(blob);
-      const { url } = await upload({ data: { filename, contentType: blob.type || "application/octet-stream", base64 } });
-      setMedia({ url, type, duration: duration ?? null });
+      const { storageKey, previewUrl } = await upload({ data: { club_id: clubId, filename, contentType: blob.type || "application/octet-stream", base64 } });
+      setMedia({ storageKey, previewUrl, type, duration: duration ?? null });
     } catch (e: any) {
       toast.error(e?.message ?? "Liitteen lataus epäonnistui");
     } finally { setBusy(false); }
@@ -84,7 +85,7 @@ export function ClubComposer({ onSend }: { onSend: (body: string, media?: Media 
     setText("");
     const m = media;
     setMedia(null);
-    await onSend(body, m);
+    await onSend(body, m ? { storageKey: m.storageKey, type: m.type, duration: m.duration ?? null } : null);
   }
 
   return (
@@ -94,8 +95,8 @@ export function ClubComposer({ onSend }: { onSend: (body: string, media?: Media 
           <span className="text-[10px] uppercase tracking-widest text-primary">
             {media.type === "image" ? "Kuva" : media.type === "audio" ? "Ääniviesti" : "Video"} liitetty
           </span>
-          {media.type === "image" && <img src={media.url} alt="Liite" className="h-12 w-12 object-cover rounded" />}
-          {media.type === "audio" && <audio src={media.url} controls className="h-8" />}
+          {media.type === "image" && <img src={media.previewUrl} alt="Liite" className="h-12 w-12 object-cover rounded" />}
+          {media.type === "audio" && <audio src={media.previewUrl} controls className="h-8" />}
           <button type="button" onClick={() => setMedia(null)} className="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary">Poista</button>
         </div>
       )}

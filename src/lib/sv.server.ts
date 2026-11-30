@@ -53,16 +53,27 @@ export async function svLink(userId: string, svUserId: string) {
   await db.from("profiles").update({ sv_user_id: svUserId, sv_linked_at: new Date().toISOString() }).eq("id", userId);
 
   let rewarded = false;
-  if (!profile?.sv_reward_claimed) {
-    await db.from("card_packs").insert({ user_id: userId, source: "sv_link", card_count: 3 });
-    await db.from("profiles").update({ sv_reward_claimed: true }).eq("id", userId);
-    await db.from("notifications").insert({
-      user_id: userId,
-      type: "sv_reward",
-      title: "SV Account yhdistetty",
-      body: "Sait kirjautumispalkkiona 3 kortin pakan. Avaa se Kokoelma-sivulla.",
-    });
-    rewarded = true;
+  const { data: claimed } = await db
+    .from("profiles")
+    .update({ sv_reward_claimed: true })
+    .eq("id", userId)
+    .eq("sv_reward_claimed", false)
+    .select("id")
+    .maybeSingle();
+
+  if (claimed) {
+    const { error: packError } = await db.from("card_packs").insert({ user_id: userId, source: "sv_link", card_count: 3 });
+    if (!packError) {
+      await db.from("notifications").insert({
+        user_id: userId,
+        type: "sv_reward",
+        title: "SV Account yhdistetty",
+        body: "Sait kirjautumispalkkiona 3 kortin pakan. Avaa se Kokoelma-sivulla.",
+      });
+      rewarded = true;
+    } else if (packError.code !== "23505") {
+      throw packError;
+    }
   }
   return { ok: true, rewarded, profile_name: profile?.display_name ?? "Ryhäpelaaja" };
 }

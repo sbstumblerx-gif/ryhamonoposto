@@ -83,9 +83,10 @@ function ClubsPage() {
   }
 
   async function doJoinCode() {
-    if (!/^\d{6}$/.test(code)) { toast.error("Koodi on 6 numeroa"); return; }
+    const normalized = code.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{6,32}$/.test(normalized)) { toast.error("Syötä kelvollinen klubikoodi"); return; }
     try {
-      const res: any = await codeFn({ data: { code } });
+      const res: any = await codeFn({ data: { code: normalized } });
       await qc.invalidateQueries({ queryKey: ["my-clubs"] });
       if (res.status === "pending") toast.info("Liittymispyyntö lähetetty");
       else nav({ to: "/klubit/$id", params: { id: res.club_id } });
@@ -133,7 +134,7 @@ function ClubsPage() {
       <section className="card-dark p-4 space-y-3">
         <h2 className="font-display uppercase tracking-widest text-sm text-primary">Liity koodilla</h2>
         <div className="flex gap-2">
-          <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-numeroinen koodi"
+          <input value={code} onChange={(e) => setCode(e.target.value.replace(/[^A-Za-z0-9-]/g, "").toUpperCase().slice(0, 32))} placeholder="Klubikoodi"
             className="flex-1 bg-black/70 border border-primary/30 rounded p-2 text-sm" />
           <button onClick={doJoinCode} className="bg-primary text-primary-foreground rounded px-4 py-2 text-xs font-display uppercase tracking-widest">Liity</button>
         </div>

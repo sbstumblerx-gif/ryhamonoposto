@@ -1,5 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { supabaseForUser } from "../supabase";
 
 export const getDriverContracts = defineTool({
   name: "get_driver_contracts",
@@ -7,9 +8,9 @@ export const getDriverContracts = defineTool({
   description: "Read public driver contract status and current team. Uses the active season context; missing or unknown values must not be guessed.",
   inputSchema: { search: z.string().max(100).optional().describe("Optional driver name search.") },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ search }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let query = supabaseAdmin.from("drivers").select("slug, name, flag, current_team_slug, current_contract_until, contract_start_year").order("name").limit(100);
+  handler: async ({ search }, ctx) => {
+    const supabase = supabaseForUser(ctx);
+    let query = supabase.from("drivers").select("slug, name, flag, current_team_slug, current_contract_until, contract_start_year").order("name").limit(100);
     if (search) query = query.ilike("name", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
     const { data, error } = await query;
     if (error) throw new ToolError("Could not read public driver contracts.");
@@ -28,9 +29,9 @@ export const getTeamEngine = defineTool({
   description: "Read public team engine suppliers and registered engine contract years.",
   inputSchema: { search: z.string().max(100).optional().describe("Optional team name search.") },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ search }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let query = supabaseAdmin.from("teams").select("slug, name, flag, engine_supplier, engine_contract_start_year, engine_contract_year").order("name").limit(100);
+  handler: async ({ search }, ctx) => {
+    const supabase = supabaseForUser(ctx);
+    let query = supabase.from("teams").select("slug, name, flag, engine_supplier, engine_contract_start_year, engine_contract_year").order("name").limit(100);
     if (search) query = query.ilike("name", `%${search.replace(/[\\%_]/g, "\\$&")}%`);
     const { data, error } = await query;
     if (error) throw new ToolError("Could not read public team engine details.");

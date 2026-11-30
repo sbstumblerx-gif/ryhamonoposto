@@ -1,6 +1,7 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { PUBLIC_TABLES, readPublicTable } from "@/lib/public-data.server";
+import { PUBLIC_TABLES } from "@/lib/public-data.server";
+import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "read_public_data",
@@ -12,12 +13,11 @@ export default defineTool({
     offset: z.number().int().min(0).max(100000).default(0),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ table, limit, offset }) => {
-    try {
-      const rows = await readPublicTable(table, limit, offset);
-      return { content: [{ type: "text", text: JSON.stringify(rows) }], structuredContent: { table, rows } };
-    } catch {
-      throw new ToolError(`Could not read ${table}.`);
-    }
+  handler: async ({ table, limit, offset }, ctx) => {
+    const supabase = supabaseForUser(ctx);
+    const { data, error } = await (supabase as any).from(table).select("*").range(offset, offset + limit - 1);
+    if (error) throw new ToolError(`Could not read ${table}.`);
+    const rows = data ?? [];
+    return { content: [{ type: "text", text: JSON.stringify(rows) }], structuredContent: { table, rows } };
   },
 });

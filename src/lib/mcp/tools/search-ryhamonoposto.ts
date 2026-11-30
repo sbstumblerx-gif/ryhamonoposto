@@ -1,5 +1,6 @@
 import { defineTool, ToolError } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { supabaseForUser } from "../supabase";
 
 export default defineTool({
   name: "search_ryhamonoposto",
@@ -9,14 +10,14 @@ export default defineTool({
     query: z.string().min(2).max(100).describe("Search term, such as a driver, team, race or news title."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ query }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  handler: async ({ query }, ctx) => {
+    const supabase = supabaseForUser(ctx);
     const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
     const [drivers, teams, races, news] = await Promise.all([
-      supabaseAdmin.from("drivers").select("slug, name, flag, number").ilike("name", pattern).limit(5),
-      supabaseAdmin.from("teams").select("slug, name, flag, engine_supplier").ilike("name", pattern).limit(5),
-      supabaseAdmin.from("races").select("slug, name, flag, race_date, round_number").ilike("name", pattern).limit(5),
-      supabaseAdmin.from("news").select("slug, title, excerpt, published_at").ilike("title", pattern).limit(5),
+      supabase.from("drivers").select("slug, name, flag, number").ilike("name", pattern).limit(5),
+      supabase.from("teams").select("slug, name, flag, engine_supplier").ilike("name", pattern).limit(5),
+      supabase.from("races").select("slug, name, flag, race_date, round_number").ilike("name", pattern).limit(5),
+      supabase.from("news").select("slug, title, excerpt, published_at").ilike("title", pattern).limit(5),
     ]);
     if (drivers.error || teams.error || races.error || news.error) throw new ToolError("Could not search public RyhäMonoposto data.");
     const results = [

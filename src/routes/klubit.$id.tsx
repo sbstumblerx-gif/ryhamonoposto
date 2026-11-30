@@ -63,7 +63,7 @@ function ClubPage() {
   const myRole: "owner" | "moderator" | "member" = data.myRole;
   const isStaff = myRole === "owner" || myRole === "moderator";
   const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/klubit/liity/${club.code}`;
-  async function send(body: string, media?: { url: string; type: "image" | "audio" | "video"; duration?: number | null } | null) {
+  async function send(body: string, media?: { storageKey: string; type: "image" | "audio" | "video"; duration?: number | null } | null) {
     if (!body.trim() && !media) return;
     try { await postFn({ data: { club_id: id, body, media: media ?? null } }); await qc.invalidateQueries({ queryKey: ["club-msgs", id] }); }
     catch (err: any) { toast.error(err?.message ?? "Lähetys epäonnistui"); }
@@ -92,7 +92,7 @@ function ClubPage() {
         </div>)}
         {(msgsQ.data ?? []).length === 0 && <p className="text-sm text-muted-foreground">Ei viestejä vielä.</p>}
       </div>
-      <ClubComposer onSend={send} />
+      <ClubComposer clubId={id} onSend={send} />
     </section>}
 
     {tab === "info" && <div className="space-y-4">

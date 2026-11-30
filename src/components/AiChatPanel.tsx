@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { aiChat } from "@/lib/ai-search.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import {
   type AiConvo,
   type AiMsg,
@@ -37,6 +39,7 @@ function workQueue(text: string) {
 export function AiChatPanel({ pageContext, initialConversationId = null, onConversationChange, showLinkToPage = true, compact = false }: Props) {
   const run = useServerFn(aiChat);
   const convos = useConvos();
+  const [uid, setUid] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(initialConversationId);
   const [messages, setMessages] = useState<AiMsg[]>([]);
   const [input, setInput] = useState("");
@@ -44,6 +47,12 @@ export function AiChatPanel({ pageContext, initialConversationId = null, onConve
   const [workStep, setWorkStep] = useState(0);
   const [workItems, setWorkItems] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUid(data.user?.id ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUid(s?.user?.id ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   function scrollToBottom(behavior: ScrollBehavior = "smooth") {
     const el = scrollRef.current;
@@ -80,8 +89,13 @@ export function AiChatPanel({ pageContext, initialConversationId = null, onConve
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!uid) {
+      toast.error("Kirjaudu sisään käyttääksesi AI-tilaa");
+      return;
+    }
     const text = input.trim();
     if (!text || busy) return;
+    const previousQuestions = messages.filter((m) => m.role === "user").slice(-8).map((m) => m.content.slice(0, 1000));
     const next: AiMsg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
@@ -90,7 +104,7 @@ export function AiChatPanel({ pageContext, initialConversationId = null, onConve
     setBusy(true);
     requestAnimationFrame(() => scrollToBottom("smooth"));
     try {
-      const res = await run({ data: { messages: next.slice(-10), pageContext: pageContext ?? undefined } });
+      const res = await run({ data: { prompt: text, previousQuestions, pageContext: pageContext ?? undefined } });
       const finalMsgs: AiMsg[] = [...next, { role: "assistant", content: res.answer, sources: res.sources }];
       setMessages(finalMsgs);
       if (activeId) {
@@ -176,10 +190,23 @@ export function AiChatPanel({ pageContext, initialConversationId = null, onConve
         )}
       </div>
 
-      <form onSubmit={submit} className="flex gap-2">
-        <input value={input} onChange={e => setInput(e.target.value)} placeholder={pageContext ? "Kysy tästä sivusta…" : "Kysy tarkemmin sarjasta…"} className="flex-1 bg-black/70 border border-primary/30 rounded-xl p-2.5 text-sm" />
-        <button disabled={busy || !input.trim()} className="bg-primary text-primary-foreground rounded-xl px-4 py-2 text-xs font-display uppercase tracking-widest disabled:opacity-50">{busy ? "Vastaa…" : "Lähetä"}</button>
-      </form>
+      {!uid ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-black/60 p-3">
+          <span className="text-xs text-muted-foreground">Kirjaudu sisään käyttääksesi AI-tilaa.</span>
+          <button
+            type="button"
+            onClick={() => lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + window.location.pathname })}
+            className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs font-display uppercase tracking-widest"
+          >
+            Kirjaudu Googlella
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="flex gap-2">
+          <input value={input} onChange={e => setInput(e.target.value)} placeholder={pageContext ? "Kysy tästä sivusta…" : "Kysy tarkemmin sarjasta…"} className="flex-1 bg-black/70 border border-primary/30 rounded-xl p-2.5 text-sm" />
+          <button disabled={busy || !input.trim()} className="bg-primary text-primary-foreground rounded-xl px-4 py-2 text-xs font-display uppercase tracking-widest disabled:opacity-50">{busy ? "Vastaa…" : "Lähetä"}</button>
+        </form>
+      )}
     </section>
   );
 }

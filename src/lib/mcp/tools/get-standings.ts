@@ -7,7 +7,8 @@ export default defineTool({
   description: "Read current RyhäMonoposto driver standings. Defaults to the explicitly active season, not all-time totals.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async () => {
+  handler: async (_args, ctx) => {
+    if (!ctx.isAuthenticated()) throw new ToolError("Sign in to use RyhäMonoposto tools.");
     try {
       const result = await getStandings({ data: {} });
       return {
