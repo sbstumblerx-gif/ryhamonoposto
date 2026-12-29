@@ -13,6 +13,7 @@ import { DriverRaceHistory } from "@/components/RaceHistory";
 import { DriverInfoCard } from "@/components/DriverInfoCard";
 import { DriverRatingHistory, RatingShield } from "@/components/DriverRating";
 import { Flag } from "@/components/Flag";
+import { DetailBackLink } from "@/components/DetailBackLink";
 import { FollowButton } from "@/components/FollowButton";
 import { useAdmin } from "@/components/admin-store";
 import { gradientFor } from "@/lib/team-colors";
@@ -118,6 +119,7 @@ function DriverPage() {
 
   return (
     <div>
+      <div className="mx-auto max-w-4xl px-4 pt-4"><DetailBackLink to="/kuljettajat" label="Palaa kuljettajiin" /></div>
       <div className="w-full py-14 border-b border-primary/40" style={{ background: gradientFor(d.color_key) }}>
         <div className="mx-auto max-w-4xl px-4 flex items-center gap-4">
           <span className="font-display text-6xl md:text-7xl">#{d.number}</span>
