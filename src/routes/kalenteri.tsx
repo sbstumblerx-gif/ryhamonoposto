@@ -111,7 +111,7 @@ function CalendarPage() {
         const clickable = list.length > 0 || admin.isAdmin;
         return <button key={i} disabled={!clickable} onClick={() => setOpenDay(key)} className={`relative aspect-square card-dark p-1 flex flex-col items-center justify-center transition ${clickable ? "hover:border-primary" : "cursor-default"} ${key === today ? "border-primary" : ""}`}>
           <span className={`absolute top-1 left-1.5 text-[10px] font-display ${key === today ? "text-primary" : "text-muted-foreground"}`}>{d}</span>
-          {top?.race && <span className="relative flex flex-col items-center"><span className="text-2xl md:text-3xl leading-none">{top.race.flag}</span><span className="mt-0.5 font-display text-[10px] md:text-xs px-1 rounded bg-primary text-primary-foreground leading-tight">{top.session_type}</span></span>}
+          {top?.race && <span className="relative flex flex-col items-center"><Flag value={top.race.flag} className="h-7 md:h-8 w-auto" /><span className="mt-0.5 font-display text-[10px] md:text-xs px-1 rounded bg-primary text-primary-foreground leading-tight">{top.session_type}</span></span>}
           {list.length > 1 && <span className="absolute top-1 right-1 min-w-[20px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-display flex items-center justify-center">+{list.length}</span>}
         </button>;
       })}
@@ -141,7 +141,7 @@ function CalendarPage() {
         </div>
         {admin.isAdmin && <div className="mt-4 pt-4 border-t border-primary/30 space-y-2">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-display">Admin: lisää sessio</div>
-          <select value={raceId} onChange={e => setRaceId(e.target.value)} className="w-full bg-black/70 border border-primary/40 rounded p-2 text-sm"><option value="">— Valitse kilpailu —</option>{races.map(r => <option key={r.id} value={r.id}>{r.flag} {r.round_number != null ? `${roundLabel(r.round_number)} — ` : ""}{r.name}</option>)}</select>
+          <select value={raceId} onChange={e => setRaceId(e.target.value)} className="w-full bg-black/70 border border-primary/40 rounded p-2 text-sm"><option value="">— Valitse kilpailu —</option>{races.map(r => <option key={r.id} value={r.id}>{r.round_number != null ? `${roundLabel(r.round_number)} — ` : ""}{r.name}</option>)}</select>
           <div className="grid grid-cols-2 gap-2">{(Object.keys(SESSION_TYPES) as SessionType[]).map(t => <button key={t} onClick={() => setType(t)} className={`text-xs font-display uppercase tracking-widest rounded border px-2 py-2 ${type === t ? "bg-primary text-primary-foreground border-primary" : "border-primary/40"}`}>{SESSION_TYPES[t]}</button>)}</div>
           <button disabled={busy} onClick={add} className="w-full rounded bg-primary text-primary-foreground text-sm font-display uppercase tracking-widest px-4 py-2 disabled:opacity-60">{busy ? "Tallennetaan…" : "Lisää tapahtuma"}</button>
         </div>}
