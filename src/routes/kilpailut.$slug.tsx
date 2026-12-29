@@ -13,6 +13,7 @@ import { Comments } from "@/components/Comments";
 import { MediaUpload } from "@/components/MediaUpload";
 import { EditableText } from "@/components/EditableText";
 import { RaceHighlights } from "@/components/RaceHighlights";
+import { Flag } from "@/components/Flag";
 import { useAdmin } from "@/components/admin-store";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -116,7 +117,7 @@ function RaceDetail() {
       <Link to="/kilpailut" className="text-xs uppercase tracking-widest text-muted-foreground hover:text-primary">Kaikki kilpailut</Link>
       {nextRace ? <Link to="/kilpailut/$slug" params={{ slug: nextRace.slug }} className="inline-flex items-center gap-2 rounded border border-primary/40 px-3 py-2 text-sm hover:border-primary hover:bg-primary/10 transition" aria-label={`Seuraava kilpailu: ${nextRace.name}`}><span className="hidden sm:inline">Seuraava</span><span aria-hidden="true">→</span></Link> : <span aria-disabled="true" aria-label="Ei seuraavaa kilpailua" className="px-3 py-2 opacity-30">→</span>}
     </nav>
-    <div className="flex items-center gap-3 flex-wrap"><span className="text-3xl">{r.flag}</span>{r.round_number != null && <span className="font-display text-sm px-2 py-1 rounded border border-primary/60 text-primary">{isWinterTest ? "TALVITESTIT" : `R${r.round_number}`}</span>}<h1 className="font-display uppercase tracking-widest text-2xl md:text-3xl">{r.name}</h1>{isSprint && <img src="/images/sprint/ChatGPT Image 16.9.2026 klo 09.46.02.png" alt="Sprinttiviikonloppu" className="h-10 w-auto max-w-20 object-contain" />}</div>
+    <div className="flex items-center gap-3 flex-wrap"><Flag value={r.flag} className="h-8 w-auto" />{r.round_number != null && <span className="font-display text-sm px-2 py-1 rounded border border-primary/60 text-primary">{isWinterTest ? "TALVITESTIT" : `R${r.round_number}`}</span>}<h1 className="font-display uppercase tracking-widest text-2xl md:text-3xl">{r.name}</h1>{isSprint && <img src="/images/sprint/ChatGPT Image 16.9.2026 klo 09.46.02.png" alt="Sprinttiviikonloppu" className="h-10 w-auto max-w-20 object-contain" />}</div>
     <div className="hairline-red mt-3 mb-6" />
     <RaceHighlights raceSlug={slug} />
     {schedule.length > 0 && <section className="card-dark p-3 mb-5"><div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Aikataulu</div><div className="grid gap-1">{schedule.map(s => <Link key={s.id} to="/kalenteri" search={{ date: s.session_date }} className="flex items-center gap-3 rounded px-2 py-2 hover:bg-primary/10 border border-transparent hover:border-primary/30"><span className="font-display text-xs w-8 text-center rounded border border-primary/50 text-primary py-0.5">{s.session_type}</span><span className="text-sm flex-1">{(SESSION_TYPES as any)[s.session_type] ?? s.session_type}</span><span className="text-xs text-muted-foreground capitalize">{new Date(s.session_date + "T12:00:00").toLocaleDateString("fi-FI", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" })}</span><span className="text-primary text-xs">📅</span></Link>)}</div></section>}
