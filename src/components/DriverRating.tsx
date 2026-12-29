@@ -3,30 +3,27 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Flag } from "@/components/Flag";
 import { getDriverRatingHistory } from "@/lib/content.functions";
+import { colorFor } from "@/lib/team-colors";
 
-export function RatingShield({ rating, className = "" }: { rating: number; className?: string }) {
+export function RatingShield({ rating, colorKey, className = "" }: { rating: number; colorKey?: string | null; className?: string }) {
   const rawId = useId();
   const id = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const safeRating = Math.max(1, Math.min(100, Math.round(Number(rating) || 50)));
+  const teamColor = colorFor(colorKey);
   return (
     <svg viewBox="0 0 300 400" role="img" aria-label={`Kuljettajarating ${safeRating}/100`} className={className} style={{ height: "auto", flexShrink: 0 }}>
       <defs>
         <linearGradient id={`${id}-gold`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#FFF2A6" /><stop offset="25%" stopColor="#D4AF37" /><stop offset="50%" stopColor="#AA7C11" /><stop offset="75%" stopColor="#F3D060" /><stop offset="100%" stopColor="#8A6008" />
         </linearGradient>
-        <linearGradient id={`${id}-dark`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1E2028" stopOpacity="0.96" /><stop offset="100%" stopColor="#0D0E12" stopOpacity="0.99" />
-        </linearGradient>
       </defs>
-      <polygon points="45,30 150,15 255,30 275,55 275,235 235,315 150,385 65,315 25,235 25,55" fill={`url(#${id}-dark)`} stroke={`url(#${id}-gold)`} strokeWidth="6" strokeLinejoin="miter" />
+      <polygon points="45,30 150,15 255,30 275,55 275,235 235,315 150,385 65,315 25,235 25,55" fill={teamColor} stroke={`url(#${id}-gold)`} strokeWidth="6" strokeLinejoin="miter" />
       <polygon points="52,39 150,25 248,39 265,60 265,231 227,306 150,371 73,306 35,231 35,60" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="1.5" strokeOpacity="0.7" />
       <polyline points="25,85 50,85 65,70" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="2" />
       <polyline points="275,85 250,85 235,70" fill="none" stroke={`url(#${id}-gold)`} strokeWidth="2" />
       <line x1="50" y1="230" x2="250" y2="230" stroke={`url(#${id}-gold)`} strokeWidth="2.5" />
       <line x1="150" y1="242" x2="150" y2="330" stroke={`url(#${id}-gold)`} strokeWidth="1.5" strokeOpacity="0.8" />
-      <text x="150" y="169" textAnchor="middle" fill="#FFF2A6" fontFamily="Arial, sans-serif" fontSize="92" fontWeight="800" letterSpacing="-5">{safeRating}</text>
-      <text x="150" y="211" textAnchor="middle" fill="#D4AF37" fontFamily="Arial, sans-serif" fontSize="20" fontWeight="700" letterSpacing="5">RATING</text>
-      <text x="150" y="276" textAnchor="middle" fill="#E8E8E8" fontFamily="Arial, sans-serif" fontSize="14" letterSpacing="2">RYHÄMONOPOSTO</text>
+      <text x="150" y="220" textAnchor="middle" dominantBaseline="middle" fill={`url(#${id}-gold)`} fontFamily="Arial, sans-serif" fontSize={safeRating >= 100 ? 126 : safeRating >= 10 ? 148 : 166} fontWeight="900" letterSpacing="-6">{safeRating}</text>
     </svg>
   );
 }
