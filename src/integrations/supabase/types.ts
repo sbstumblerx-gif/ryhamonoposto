@@ -380,6 +380,7 @@ export type Database = {
           info_card: string | null
           name: string
           number: number | null
+          rating: number
           slug: string
           team_slug: string | null
           updated_at: string
@@ -400,6 +401,7 @@ export type Database = {
           info_card?: string | null
           name: string
           number?: number | null
+          rating?: number
           slug: string
           team_slug?: string | null
           updated_at?: string
@@ -420,6 +422,7 @@ export type Database = {
           info_card?: string | null
           name?: string
           number?: number | null
+          rating?: number
           slug?: string
           team_slug?: string | null
           updated_at?: string
@@ -431,6 +434,51 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "teams"
             referencedColumns: ["slug"]
+          },
+        ]
+      }
+      driver_rating_history: {
+        Row: {
+          created_at: string
+          driver_id: string
+          id: string
+          race_flag: string | null
+          race_id: string | null
+          rating: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          driver_id: string
+          id?: string
+          race_flag?: string | null
+          race_id?: string | null
+          rating: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          id?: string
+          race_flag?: string | null
+          race_id?: string | null
+          rating?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_rating_history_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_rating_history_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
           },
         ]
       }
