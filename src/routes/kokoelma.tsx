@@ -311,7 +311,7 @@ function CardGrid({
               <div className="text-[10px] text-muted-foreground">
                 {c.is_booster ? `Boost ${c.boost ?? 0}` : `H ${c.attack ?? 0} · P ${c.defense ?? 0} · Σ ${cardTotal(c)}`}
               </div>
-              {c.race_name && <div className="text-[10px] text-muted-foreground truncate">{c.race_flag} {c.race_name} {c.race_position}</div>}
+              {c.race_name && <div className="text-[10px] text-muted-foreground truncate">{c.race_name} {c.race_position}</div>}
               <div className="mt-2 flex gap-1">
                 <button onClick={() => onView({ url: c.image_url, label })}
                   className="flex-1 text-[10px] uppercase tracking-widest border border-primary/40 rounded px-2 py-1 hover:border-primary">Fullscreen</button>
@@ -492,7 +492,7 @@ function AdminCards() {
                 set("race_flag", race?.flag ?? "");
               }}>
               <option value="">—</option>
-              {((racesQ.data as any[]) ?? []).map((r: any) => <option key={r.slug} value={r.name}>{r.flag} {r.name}</option>)}
+              {((racesQ.data as any[]) ?? []).map((r: any) => <option key={r.slug} value={r.name}>{r.name}</option>)}
             </select>
           </label>
           <label className="block">
