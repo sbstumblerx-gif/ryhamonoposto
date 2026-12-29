@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { teamQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTeam, updateTeam } from "@/lib/content.functions";
@@ -17,21 +18,40 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/tiimit/$slug")({
-  head: ({ params }) => ({ meta: [
-    { title: `${params.slug} — Tiimi | RyhäMonoposto` },
-    { name: "description", content: `${params.slug}: RyhäMonoposton tiimitiedot, tilastot ja kilpailuhistoria.` },
-    { property: "og:title", content: `${params.slug} — Tiimi | RyhäMonoposto` },
-    { property: "og:description", content: "Tiimin tulokset, sijoitusmuutokset ja kilpailuhistoria RyhäMonopostossa." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  loader: async ({ params, context }) => {
+    const t = await context.queryClient.ensureQueryData(teamQuery(params.slug));
+    if (!t) throw notFound();
+    return { name: t.name, content: t.content, hero: t.hero_media_url ?? t.logo_url, engine: t.engine_supplier, drivers: (t.current_driver_slugs ?? []) as string[] };
+  },
+  head: ({ loaderData: t, params }) => {
+    if (!t) return { meta: [{ title: "Tiimiä ei löydy — RyhäMonoposto" }, { name: "robots", content: "noindex" }] };
+    const title = `${t.name} — Tiimi | RyhäMonoposto`;
+    const description = plainSummary(`${t.name} on RyhäMonoposto-sarjan tiimi${t.engine ? `, moottori ${t.engine}` : ""}. ${t.content ?? ""}`);
+    const image = absoluteImage(t.hero);
+    const url = `${SITE_URL}/tiimit/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  errorComponent: ({ error }) => <div className="mx-auto max-w-3xl px-4 py-8">Sivun lataus epäonnistui: {error instanceof Error ? error.message : "tuntematon virhe"}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-4 py-8">Tiimiä ei löydy.</div>,
   component: TeamPage,
 });
 const TABS = [{ key: "info", label: "Pikatieto" }, { key: "stats", label: "Tilastot" }, { key: "history", label: "Kisahistoria" }] as const;
 
 function TeamPage() {
   const { slug } = Route.useParams(); const get = useServerFn(getTeam); const save = useServerFn(updateTeam); const qc = useQueryClient(); const admin = useAdmin(); const entities = useEntityIndex(); const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("info");
-  const q = useQuery({ queryKey: ["team", slug], queryFn: () => get({ data: { slug } }) });
+  const q = useQuery({ ...teamQuery(slug), queryFn: () => get({ data: { slug } }) });
   if (q.isLoading) return <div className="mx-auto max-w-4xl px-4 py-8">Ladataan…</div>;
   const t = q.data; if (!t) return <div className="mx-auto max-w-4xl px-4 py-8">Tiimiä ei löydy.</div>;
   async function patch(p: Partial<{ content: string; hero_media_url: string | null; logo_url: string | null }>) { await save({ data: { slug, ...p } }); await qc.invalidateQueries({ queryKey: ["team", slug] }); toast.success("Tallennettu"); }

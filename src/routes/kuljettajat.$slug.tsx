@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, notFound } from "@tanstack/react-router";
+import { driverQuery, teamsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDriver, updateDriver, deleteDriver } from "@/lib/content.functions";
@@ -17,14 +18,39 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/kuljettajat/$slug")({
-  head: ({ params }) => ({ meta: [
-    { title: `${params.slug} — Kuljettaja | RyhäMonoposto` },
-    { name: "description", content: `${params.slug}: RyhäMonoposton kuljettajatiedot, tilastot ja kilpailuhistoria.` },
-    { property: "og:title", content: `${params.slug} — Kuljettaja | RyhäMonoposto` },
-    { property: "og:description", content: "Kuljettajan tulokset, sijoitusmuutokset ja kilpailuhistoria RyhäMonopostossa." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  loader: async ({ params, context }) => {
+    const [d, teams] = await Promise.all([
+      context.queryClient.ensureQueryData(driverQuery(params.slug)),
+      context.queryClient.ensureQueryData(teamsQuery()),
+    ]);
+    if (!d) throw notFound();
+    const teamSlug = d.current_team_slug ?? d.team_slug;
+    const team = teams.find((t) => t.slug === teamSlug);
+    return { name: d.name, number: d.number, teamName: team?.name ?? null, content: d.content, hero: d.hero_media_url };
+  },
+  head: ({ loaderData: d, params }) => {
+    if (!d) return { meta: [{ title: "Kuljettajaa ei löydy — RyhäMonoposto" }, { name: "robots", content: "noindex" }] };
+    const title = `${d.name}${d.number != null ? ` #${d.number}` : ""} — Kuljettaja | RyhäMonoposto`;
+    const intro = `${d.name} on RyhäMonoposto-sarjan kuljettaja${d.teamName ? ` tiimissä ${d.teamName}` : ""}.`;
+    const description = plainSummary(`${intro} ${d.content ?? ""}`);
+    const image = absoluteImage(d.hero);
+    const url = `${SITE_URL}/kuljettajat/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "profile" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  errorComponent: ({ error }) => <div className="mx-auto max-w-3xl px-4 py-8">Sivun lataus epäonnistui: {error instanceof Error ? error.message : "tuntematon virhe"}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-4 py-8">Kuljettajaa ei löydy.</div>,
   component: DriverPage,
 });
 
@@ -45,7 +71,7 @@ function DriverPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("info");
 
-  const q = useQuery({ queryKey: ["driver", slug], queryFn: () => get({ data: { slug } }) });
+  const q = useQuery({ ...driverQuery(slug), queryFn: () => get({ data: { slug } }) });
   if (q.isLoading) return <div className="mx-auto max-w-4xl px-4 py-8">Ladataan…</div>;
   const d = q.data;
   if (!d) return <div className="mx-auto max-w-4xl px-4 py-8">Kuljettajaa ei löydy.</div>;

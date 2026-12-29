@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { raceQuery, racesQuery as allRacesQuery, driversQuery as allDriversQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { getRaceExtras, saveRaceExtra, deleteRaceExtra } from "@/lib/race-extra.functions";
 import { SESSION_TYPES } from "@/lib/calendar.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,7 +17,40 @@ import { useAdmin } from "@/components/admin-store";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/kilpailut/$slug")({ head: ({ params }) => ({ meta: [{ title: `${params.slug} — Kilpailu` }] }), component: RaceDetail });
+export const Route = createFileRoute("/kilpailut/$slug")({
+  loader: async ({ params, context }) => {
+    const [r] = await Promise.all([
+      context.queryClient.ensureQueryData(raceQuery(params.slug)),
+      context.queryClient.ensureQueryData(allDriversQuery()),
+      context.queryClient.ensureQueryData(allRacesQuery()),
+    ]);
+    if (!r) throw notFound();
+    return { name: r.name, flag: r.flag, round: r.round_number, date: r.race_date, summary: r.race_content || r.qualifying_content, image: r.race_media_url ?? r.qualifying_media_url };
+  },
+  head: ({ loaderData: r, params }) => {
+    if (!r) return { meta: [{ title: "Kilpailua ei löydy — RyhäMonoposto" }, { name: "robots", content: "noindex" }] };
+    const title = `${r.name}${r.round != null ? ` (kierros ${r.round})` : ""} — Kilpailu | RyhäMonoposto`;
+    const description = plainSummary(`${r.name}${r.date ? `, ${r.date}` : ""}: aika-ajot ja kilpailun tulokset RyhäMonopostossa. ${r.summary ?? ""}`);
+    const image = absoluteImage(r.image);
+    const url = `${SITE_URL}/kilpailut/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  errorComponent: ({ error }) => <div className="mx-auto max-w-3xl px-4 py-8">Sivun lataus epäonnistui: {error instanceof Error ? error.message : "tuntematon virhe"}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-4 py-8">Kilpailua ei löydy.</div>,
+  component: RaceDetail,
+});
 function youtubeEmbedUrl(url: string | null | undefined): string | null { if (!url) return null; try { const u = new URL(url); let id = ""; if (u.hostname.includes("youtu.be")) id = u.pathname.slice(1); else if (u.searchParams.get("v")) id = u.searchParams.get("v") ?? ""; else if (u.pathname.startsWith("/embed/")) id = u.pathname.split("/embed/")[1] ?? ""; else if (u.pathname.startsWith("/shorts/")) id = u.pathname.split("/shorts/")[1] ?? ""; return id ? `https://www.youtube.com/embed/${id.split(/[?&]/)[0]}` : null; } catch { return null; } }
 function YouTubePreview({ url }: { url: string | null | undefined }) { const embed = youtubeEmbedUrl(url); if (!embed) return null; return <div className="mt-2 aspect-video w-full rounded overflow-hidden border border-primary/30 bg-black"><iframe src={embed} title="YouTube-esikatselu" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full" /></div>; }
 

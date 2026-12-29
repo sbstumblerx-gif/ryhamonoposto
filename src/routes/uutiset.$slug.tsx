@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { newsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getNews, upsertNews } from "@/lib/content.functions";
@@ -12,7 +13,39 @@ import { useAdmin } from "@/components/admin-store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/uutiset/$slug")({
-  head: ({ params }) => ({ meta: [{ title: `${params.slug} — Uutinen` }] }),
+  loader: async ({ params, context }) => {
+    const n = await context.queryClient.ensureQueryData(newsQuery(params.slug));
+    if (!n) throw notFound();
+    return n;
+  },
+  head: ({ loaderData: n, params }) => {
+    if (!n) return { meta: [{ title: "Uutista ei löydy — RyhäMonoposto" }, { name: "robots", content: "noindex" }] };
+    const title = `${n.title} — RyhäMonoposto`;
+    const description = plainSummary(n.excerpt || n.content) || "RyhäMonoposton uutinen.";
+    const image = absoluteImage(n.hero_media_url);
+    const url = `${SITE_URL}/uutiset/${params.slug}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
+        { property: "article:published_time", content: n.published_at },
+        { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify({
+        "@context": "https://schema.org", "@type": "NewsArticle", headline: n.title, description,
+        datePublished: n.published_at, ...(image ? { image: [image] } : {}), mainEntityOfPage: url,
+        publisher: { "@type": "Organization", name: "RyhäMonoposto" },
+      }) }],
+    };
+  },
+  errorComponent: ({ error }) => <div className="mx-auto max-w-3xl px-4 py-8">Sivun lataus epäonnistui: {error instanceof Error ? error.message : "tuntematon virhe"}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-4 py-8">Uutista ei löydy.</div>,
   component: NewsPage,
 });
 
@@ -24,7 +57,7 @@ function NewsPage() {
   const admin = useAdmin();
   const entities = useEntityIndex();
 
-  const q = useQuery({ queryKey: ["news", slug], queryFn: () => get({ data: { slug } }) });
+  const q = useQuery({ ...newsQuery(slug), queryFn: () => get({ data: { slug } }) });
   if (q.isLoading) return <div className="mx-auto max-w-3xl px-4 py-8">Ladataan…</div>;
   const n = q.data;
   if (!n) return <div className="mx-auto max-w-3xl px-4 py-8">Uutista ei löydy.</div>;
