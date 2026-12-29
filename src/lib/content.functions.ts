@@ -176,3 +176,63 @@ const CreateDriverInput = z.object({ name: z.string().min(1).max(120), flag: z.s
 export const createDriver = createServerFn({ method: "POST" }).inputValidator((d: unknown) => CreateDriverInput.parse(d)).handler(async ({ data }) => { await assertAdmin(); const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); let color = data.color_key; if (data.team_slug) { const { data: team } = await supabaseAdmin.from("teams").select("color_key").eq("slug", data.team_slug).maybeSingle(); if (team?.color_key) color = team.color_key; } const slug = `${slugify(data.name)}-${Date.now().toString(36)}`; const { data: row, error } = await supabaseAdmin.from("drivers").insert({ slug, name: data.name, flag: data.flag, number: data.number, team_slug: data.team_slug ?? null, current_team_slug: data.team_slug ?? null, color_key: color }).select().single(); if (error) throw error; return row; });
 export const deleteDriver = createServerFn({ method: "POST" }).inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d)).handler(async ({ data }) => { await assertAdmin(); const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); const { error } = await supabaseAdmin.from("drivers").delete().eq("id", data.id); if (error) throw error; return { ok: true }; });
 export const setLiveRace = createServerFn({ method: "POST" }).inputValidator((d: unknown) => z.object({ id: z.string().uuid().nullable() }).parse(d)).handler(async ({ data }) => { await assertAdmin(); const { supabaseAdmin } = await import("@/integrations/supabase/client.server"); const { error: clearError } = await supabaseAdmin.from("races").update({ is_live: false } as any).eq("is_live", true); if (clearError) throw clearError; if (data.id) { const { error } = await supabaseAdmin.from("races").update({ is_live: true } as any).eq("id", data.id); if (error) throw error; } return { ok: true }; });
+
+
+export const updateDriverRating = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({
+    slug: z.string().min(1),
+    rating: z.number().int().min(1).max(100),
+    race_id: z.string().uuid().nullable().optional(),
+  }).parse(d))
+  .handler(async ({ data }) => {
+    await assertAdmin();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: driver, error: driverError } = await supabaseAdmin
+      .from("drivers").select("id").eq("slug", data.slug).single();
+    if (driverError) throw driverError;
+
+    const { data: row, error } = await supabaseAdmin
+      .from("drivers").update({ rating: data.rating }).eq("id", driver.id).select().single();
+    if (error) throw error;
+
+    const now = new Date().toISOString();
+    if (data.race_id) {
+      const { data: race, error: raceError } = await supabaseAdmin
+        .from("races").select("flag").eq("id", data.race_id).maybeSingle();
+      if (raceError) throw raceError;
+      if (!race) throw new Error("Valittua kilpailuviikonloppua ei löytynyt.");
+      const { error: historyError } = await supabaseAdmin
+        .from("driver_rating_history")
+        .upsert({
+          driver_id: driver.id,
+          race_id: data.race_id,
+          race_flag: race.flag,
+          rating: data.rating,
+          updated_at: now,
+        }, { onConflict: "driver_id,race_id" });
+      if (historyError) throw historyError;
+    } else {
+      const { error: historyError } = await supabaseAdmin
+        .from("driver_rating_history")
+        .insert({ driver_id: driver.id, race_id: null, race_flag: null, rating: data.rating, updated_at: now });
+      if (historyError) throw historyError;
+    }
+    return row;
+  });
+
+export const getDriverRatingHistory = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ slug: z.string().min(1) }).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: driver, error: driverError } = await supabaseAdmin
+      .from("drivers").select("id").eq("slug", data.slug).maybeSingle();
+    if (driverError) throw driverError;
+    if (!driver) return [];
+    const { data: rows, error } = await supabaseAdmin
+      .from("driver_rating_history")
+      .select("id, race_id, race_flag, rating, created_at")
+      .eq("driver_id", driver.id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return rows ?? [];
+  });
