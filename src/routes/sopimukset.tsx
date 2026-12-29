@@ -215,7 +215,7 @@ export function ContractsPage() {
                   <Link to="/kuljettajat/$slug" params={{ slug: driver.slug }} className="block">
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span className="text-2xl shrink-0">{driver.flag}</span>
+                      <Flag value={driver.flag} className="h-6 w-auto" />
                       <div className="min-w-0">
                         <div className="font-display uppercase tracking-widest text-base" style={{ color }}>{driver.name}</div>
                         <div className="text-xs mt-1">
