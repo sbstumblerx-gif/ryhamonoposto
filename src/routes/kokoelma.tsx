@@ -311,7 +311,7 @@ function CardGrid({
               <div className="text-[10px] text-muted-foreground">
                 {c.is_booster ? `Boost ${c.boost ?? 0}` : `H ${c.attack ?? 0} · P ${c.defense ?? 0} · Σ ${cardTotal(c)}`}
               </div>
-              {c.race_name && <div className="text-[10px] text-muted-foreground truncate">{c.race_name} {c.race_position}</div>}
+              {c.race_name && <div className="text-[10px] text-muted-foreground truncate inline-flex items-center gap-1"><Flag value={c.race_flag} className="h-3 w-auto" />{c.race_name} {c.race_position}</div>}
               <div className="mt-2 flex gap-1">
                 <button onClick={() => onView({ url: c.image_url, label })}
                   className="flex-1 text-[10px] uppercase tracking-widest border border-primary/40 rounded px-2 py-1 hover:border-primary">Fullscreen</button>
@@ -497,7 +497,7 @@ function AdminCards() {
           </label>
           <label className="block">
             <span className={lbl}>Lippu</span>
-            <input className={input} value={f.race_flag} onChange={(e) => set("race_flag", e.target.value)} placeholder="🇨🇳" />
+            <input className={input} value={f.race_flag} onChange={(e) => set("race_flag", e.target.value)} placeholder="CHN" />
           </label>
           <label className="block">
             <span className={lbl}>Sijoitus</span>
