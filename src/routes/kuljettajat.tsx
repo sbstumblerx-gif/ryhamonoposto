@@ -14,7 +14,7 @@ export const Route = createFileRoute("/kuljettajat")({
   component: () => <Outlet />,
 });
 
-type DriverFilter = "team" | "number" | "flag" | "alpha";
+type DriverFilter = "team" | "number" | "flag" | "alpha" | "rating";
 
 export function DriversList() {
   const list = useServerFn(listDrivers);
@@ -65,7 +65,8 @@ export function DriversList() {
 
   function sortWithin(rows: any[]): any[] {
     const arr = [...rows];
-    if (filter === "number") arr.sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
+    if (filter === "rating") arr.sort((a, b) => Number(b.rating ?? 50) - Number(a.rating ?? 50) || a.name.localeCompare(b.name, "fi"));
+    else if (filter === "number") arr.sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
     else if (filter === "flag") arr.sort((a, b) => (a.flag || "").localeCompare(b.flag || "") || a.name.localeCompare(b.name, "fi"));
     else arr.sort((a, b) => a.name.localeCompare(b.name, "fi"));
     return arr;
@@ -131,6 +132,7 @@ export function DriversList() {
 
   const flat = useMemo(() => {
     if (filter === "team") return null;
+    if (filter === "rating") return { rating: sortWithin(drivers) };
     return {
       active: sortWithin(drivers.filter(isActive)),
       inactive: sortWithin(drivers.filter(d => !isActive(d))),
@@ -195,6 +197,7 @@ export function DriversList() {
           <option value="number">Numero</option>
           <option value="flag">Kansalaisuus</option>
           <option value="alpha">Aakkosjärjestys</option>
+          <option value="rating">Rating (suurimmasta pienimpään)</option>
         </select>
       </div>
 
@@ -214,21 +217,28 @@ export function DriversList() {
             </section>
           ))}
         </div>
+      ) : filter === "rating" ? (
+        <section>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-2">Kaikki kuljettajat · Rating</div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {flat!.rating!.map(d => <Card key={d.id} d={d} />)}
+          </div>
+        </section>
       ) : (
         <div className="space-y-8">
-          {flat!.active.length > 0 && (
+          {flat!.active!.length > 0 && (
             <section>
               <div className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-2">Aktiiviset</div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {flat!.active.map(d => <Card key={d.id} d={d} />)}
+                {flat!.active!.map(d => <Card key={d.id} d={d} />)}
               </div>
             </section>
           )}
-          {flat!.inactive.length > 0 && (
+          {flat!.inactive!.length > 0 && (
             <section>
               <div className="text-xs uppercase tracking-widest text-muted-foreground font-display mb-2">Ei aktiiviset</div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {flat!.inactive.map(d => <Card key={d.id} d={d} />)}
+                {flat!.inactive!.map(d => <Card key={d.id} d={d} />)}
               </div>
             </section>
           )}
