@@ -5,6 +5,7 @@ import { listTeams, createTeam, deleteTeam, listDrivers } from "@/lib/content.fu
 import { colorFor, gradientFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { useMemo, useState } from "react";
+import { Flag } from "@/components/Flag";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/tiimit")({
@@ -79,7 +80,7 @@ export function TeamsList() {
         <div className="card-dark p-3 mb-4 flex flex-wrap gap-2 items-center">
           <input placeholder="Tiimin nimi" value={name} onChange={e => setName(e.target.value)}
             className="flex-1 min-w-[160px] bg-black/70 border border-primary/40 rounded p-2 text-sm" />
-          <input placeholder="🇫🇮" value={flag} onChange={e => setFlag(e.target.value)}
+          <input placeholder="FIN tai 🇫🇮" value={flag} onChange={e => setFlag(e.target.value)}
             className="w-20 bg-black/70 border border-primary/40 rounded p-2 text-sm" />
           <label className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">
             Väri
