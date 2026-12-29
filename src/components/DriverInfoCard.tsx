@@ -8,6 +8,7 @@ import { EditableText } from "@/components/EditableText";
 import { SmartText } from "@/components/SmartText";
 import { useEntityIndex } from "@/components/useEntityIndex";
 import { toast } from "sonner";
+import { Flag } from "@/components/Flag";
 
 type FormerTeam = { slug: string; from: number; to: number; is_reserve?: boolean };
 type Driver = {
@@ -81,9 +82,9 @@ export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: b
         <Stat label="Kansalaisuus">
           {isAdmin ? (
             <input value={driver.flag ?? ""} onChange={e => patch({ flag: e.target.value })}
-              placeholder="🇫🇮 FIN"
+              placeholder="FIN tai 🇫🇮"
               className="w-full bg-black/70 border border-primary/30 rounded p-2 font-display" />
-          ) : <span className="font-display text-xl">{driver.flag || "—"}</span>}
+          ) : <span className="inline-flex items-center"><Flag value={driver.flag} className="h-6 w-auto" />{!driver.flag && "—"}</span>}
         </Stat>
       </div>
 
