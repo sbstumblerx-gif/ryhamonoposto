@@ -7,6 +7,7 @@ import { listNews, listRaces } from "@/lib/content.functions";
 import { highlightIndex } from "@/lib/highlights.functions";
 import { useSeenHighlights, firstUnseen } from "@/lib/highlights-seen";
 import { HighlightRing } from "@/components/HighlightRing";
+import { Flag } from "@/components/Flag";
 import { HighlightViewer } from "@/components/HighlightViewer";
 import { AiChatPanel } from "@/components/AiChatPanel";
 import { compareRaceOrder } from "@/lib/stats-compute";
@@ -123,11 +124,13 @@ function RaceWeekendSlider() {
                   className={`snap-start shrink-0 flex flex-col items-center gap-1 ${isFocus ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
                 >
                   <HighlightRing state={ringState}>
-                    <span className={`relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border font-display transition ${isFocus ? "border-primary bg-primary/15 shadow-[0_0_18px_hsl(var(--primary)/0.25)]" : "border-primary/30 bg-black/50 hover:border-primary/70"}`}>
-                      <span className="text-2xl sm:text-3xl leading-none">{race.flag || "🏁"}</span>
-                      {race.round_number != null && race.round_number > 0 && <span className="absolute bottom-0.5 text-[9px] sm:text-[10px] tracking-wider">R{race.round_number}</span>}
+                    <span className={`relative block h-14 w-14 sm:h-16 sm:w-16 overflow-hidden rounded-full border transition ${isFocus ? "border-primary shadow-[0_0_18px_hsl(var(--primary)/0.25)]" : "border-primary/30 hover:border-primary/70"}`}>
+                      {race.flag
+                        ? <Flag value={race.flag} alt={race.name} className="!absolute !inset-0 !h-full !w-full !max-w-none !rounded-full !object-cover" />
+                        : <span className="absolute inset-0 flex items-center justify-center bg-black/70 text-2xl" aria-hidden="true">🏁</span>}
                     </span>
                   </HighlightRing>
+                  {race.round_number != null && race.round_number > 0 && <span className="text-[7px] sm:text-[8px] leading-none tracking-wider text-muted-foreground">{`R${race.round_number}`}</span>}
                   <span className="h-3 text-[8px] uppercase tracking-widest whitespace-nowrap">{label ?? ""}</span>
                 </button>
               );
