@@ -11,6 +11,7 @@ import { lovable } from "@/integrations/lovable";
 import { colorFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { toast } from "sonner";
+import { Flag } from "@/components/Flag";
 
 export const Route = createFileRoute("/sopimukset")({
   head: () => ({ meta: [
