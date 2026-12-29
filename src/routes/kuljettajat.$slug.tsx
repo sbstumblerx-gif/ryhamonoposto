@@ -11,6 +11,7 @@ import { EditableText } from "@/components/EditableText";
 import { EntityStats } from "@/components/EntityStats";
 import { DriverRaceHistory } from "@/components/RaceHistory";
 import { DriverInfoCard } from "@/components/DriverInfoCard";
+import { Flag } from "@/components/Flag";
 import { FollowButton } from "@/components/FollowButton";
 import { useAdmin } from "@/components/admin-store";
 import { gradientFor } from "@/lib/team-colors";
@@ -97,7 +98,7 @@ function DriverPage() {
         <div className="mx-auto max-w-4xl px-4 flex items-center gap-4">
           <span className="font-display text-6xl md:text-7xl">#{d.number}</span>
           <div>
-            <div className="text-2xl">{d.flag}</div>
+            <div><Flag value={d.flag} className="h-7 w-auto" /></div>
             <h1 className="font-display uppercase tracking-widest text-2xl md:text-4xl">{d.name}</h1>
           </div>
         </div>
