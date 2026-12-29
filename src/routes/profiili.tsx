@@ -11,6 +11,7 @@ import { SvAccountPanel } from "@/components/SvAccountPanel";
 import { listMyClubTags, setMyClubTag, updateClubTag } from "@/lib/club-tags.functions";
 import { listMyFollows, toggleFollow } from "@/lib/follows.functions";
 import { Link } from "@tanstack/react-router";
+import { Flag } from "@/components/Flag";
 
 export const Route = createFileRoute("/profiili")({
   head: () => ({ meta: [{ title: "Profiili — RyhäMonoposto" }, { name: "description", content: "Aseta käyttäjänimesi, avatar ja klubitunniste RyhäMonopostossa." }] }),
@@ -137,7 +138,7 @@ function ProfilePage() {
             {follows.map(f => (
               <li key={`${f.entity_type}:${f.entity_slug}`} className="flex items-center justify-between gap-2 border border-primary/20 rounded px-2 py-1.5">
                 <Link to={f.entity_type === "driver" ? "/kuljettajat/$slug" : "/tiimit/$slug"} params={{ slug: f.entity_slug }} className="text-sm hover:text-primary">
-                  {f.flag ? `${f.flag} ` : ""}{f.name}
+                  <span className="inline-flex items-center gap-2"><Flag value={f.flag} />{f.name}</span>
                 </Link>
                 <button disabled={busy} onClick={() => void dropFollow(f)} className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-primary">Poista</button>
               </li>
