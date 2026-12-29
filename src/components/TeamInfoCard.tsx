@@ -7,6 +7,7 @@ import { EditableText } from "@/components/EditableText";
 import { SmartText } from "@/components/SmartText";
 import { useEntityIndex } from "@/components/useEntityIndex";
 import { toast } from "sonner";
+import { Flag } from "@/components/Flag";
 
 type TeamLineup = { from: number; to: number; driver_slugs: [string, string] };
 type Team = {
@@ -53,8 +54,8 @@ export function TeamInfoCard({ team, isAdmin }: { team: Team; isAdmin: boolean }
         <div className="card-dark p-3">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1 font-display">Kansalaisuus</div>
           {isAdmin ? (
-            <input value={team.flag ?? ""} onChange={(event) => patch({ flag: event.target.value })} placeholder="🇫🇮" className="w-full bg-black/70 border border-primary/30 rounded p-2 font-display" />
-          ) : <span className="font-display text-xl">{team.flag || "—"}</span>}
+            <input value={team.flag ?? ""} onChange={(event) => patch({ flag: event.target.value })} placeholder="FIN tai 🇫🇮" className="w-full bg-black/70 border border-primary/30 rounded p-2 font-display" />
+          ) : <span className="inline-flex items-center"><Flag value={team.flag} className="h-6 w-auto" />{!team.flag && "—"}</span>}
         </div>
         {isAdmin && (
           <div className="card-dark p-3">
