@@ -6,6 +6,7 @@ import { gradientFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Flag } from "@/components/Flag";
 
 export const Route = createFileRoute("/kuljettajat")({
   head: () => ({ meta: [{ title: "Kuljettajat — RyhäMonoposto" }, { name: "description", content: "Kaikki RyhäMonoposto-kuljettajat." }] }),
@@ -143,7 +144,7 @@ export function DriversList() {
           style={{ background: gradientFor(d.color_key) }}>
           <div className="flex items-center justify-between">
             <span className="font-display text-3xl">#{d.number}</span>
-            <span className="text-2xl">{d.flag}</span>
+            <Flag value={d.flag} className="h-6 w-auto" />
           </div>
           <div className="font-display uppercase tracking-widest text-sm mt-2">
             {d.name}
@@ -170,7 +171,7 @@ export function DriversList() {
         <div className="card-dark p-3 mb-4 flex flex-wrap gap-2 items-center">
           <input placeholder="Nimi" value={name} onChange={e => setName(e.target.value)}
             className="flex-1 min-w-[160px] bg-black/70 border border-primary/40 rounded p-2 text-sm" />
-          <input placeholder="🇫🇮" value={flag} onChange={e => setFlag(e.target.value)}
+          <input placeholder="FIN tai 🇫🇮" value={flag} onChange={e => setFlag(e.target.value)}
             className="w-16 bg-black/70 border border-primary/40 rounded p-2 text-sm" />
           <input type="number" min={1} max={99} value={number} onChange={e => setNumber(Number(e.target.value))}
             className="w-20 bg-black/70 border border-primary/40 rounded p-2 text-sm" />
