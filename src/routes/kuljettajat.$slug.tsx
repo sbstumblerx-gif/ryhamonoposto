@@ -82,9 +82,9 @@ function DriverPage() {
   }, []);
 
   const q = useQuery({ ...driverQuery(slug), queryFn: () => get({ data: { slug } }) });
-  if (q.isLoading) return <div className="mx-auto max-w-4xl px-4 py-8">Ladataan…</div>;
   const d = q.data;
   useEffect(() => { if (d) setRatingInput(Number(d.rating ?? 50)); }, [d?.rating]);
+  if (q.isLoading) return <div className="mx-auto max-w-4xl px-4 py-8">Ladataan…</div>;
   if (!d) return <div className="mx-auto max-w-4xl px-4 py-8">Kuljettajaa ei löydy.</div>;
 
   async function patch(p: Partial<{ content: string; hero_media_url: string | null }>) {
