@@ -191,22 +191,24 @@ export const updateDriverRating = createServerFn({ method: "POST" })
       .from("drivers").select("id").eq("slug", data.slug).single();
     if (driverError) throw driverError;
 
+    const race = data.race_id
+      ? await supabaseAdmin.from("races").select("flag").eq("id", data.race_id).maybeSingle()
+      : null;
+    if (race?.error) throw race.error;
+    if (data.race_id && !race?.data) throw new Error("Valittua kilpailuviikonloppua ei löytynyt.");
+
     const { data: row, error } = await supabaseAdmin
       .from("drivers").update({ rating: data.rating }).eq("id", driver.id).select().single();
     if (error) throw error;
 
     const now = new Date().toISOString();
-    if (data.race_id) {
-      const { data: race, error: raceError } = await supabaseAdmin
-        .from("races").select("flag").eq("id", data.race_id).maybeSingle();
-      if (raceError) throw raceError;
-      if (!race) throw new Error("Valittua kilpailuviikonloppua ei löytynyt.");
+    if (data.race_id && race?.data) {
       const { error: historyError } = await supabaseAdmin
         .from("driver_rating_history")
         .upsert({
           driver_id: driver.id,
           race_id: data.race_id,
-          race_flag: race.flag,
+          race_flag: race.data.flag,
           rating: data.rating,
           updated_at: now,
         }, { onConflict: "driver_id,race_id" });
