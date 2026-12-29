@@ -4,63 +4,46 @@ RyhäMonoposto on F1-aiheinen tietokanta ja yhteisösivusto.
 
 Tämä tiedosto auttaa tekoälyagentteja ja muita koneellisia lukijoita löytämään sivuston julkisen sisällön.
 
+## Sivuston julkiset sivut
+
+- Etusivu: https://ryhamonoposto.lovable.app/
+- Kuljettajat: https://ryhamonoposto.lovable.app/kuljettajat
+- Tiimit: https://ryhamonoposto.lovable.app/tiimit
+- Kilpailut: https://ryhamonoposto.lovable.app/kilpailut
+- Uutiset: https://ryhamonoposto.lovable.app/uutiset
+- Sivukartta: https://ryhamonoposto.lovable.app/sitemap.xml
+- Hakurobottien ohjeet: https://ryhamonoposto.lovable.app/robots.txt
+
 ## Koneellisesti luettava sisältö
 
-Koko julkinen tietokanta:
-/data
+Julkisen, vain luku -rajapinnan taululuettelo:
+https://ryhamonoposto.lovable.app/api/public/data/index
 
-Kuljettajien hakemisto:
-/data/kuljettajat
+Rajapinnan tietueet:
+- /api/public/data/drivers
+- /api/public/data/teams
+- /api/public/data/races
+- /api/public/data/news
 
-Tiimien hakemisto:
-/data/tiimit
+Kaikki rajapinnan taulut ja niiden saatavuus ilmoitetaan aina ajantasaisessa index-vastauksessa. Rajapinta palauttaa vain sovelluksen erikseen julkisiksi määrittelemät tietotaulut. Yksityisiä käyttäjä-, seuranta-, sopimus- tai julkaisutietoja ei pidä olettaa julkisiksi.
 
-Kilpailujen hakemisto:
-/data/kilpailut
-
-Uutisten hakemisto:
-/data/uutiset
+Esimerkkipyyntö:
+https://ryhamonoposto.lovable.app/api/public/data/races?limit=200&offset=0
 
 ## Yksittäiset kohteet
 
-Kuljettajat:
-/data/kuljettajat/{slug}
+- Kuljettaja: /kuljettajat/{slug}
+- Tiimi: /tiimit/{slug}
+- Kilpailu: /kilpailut/{slug}
+- Uutinen: /uutiset/{slug}
 
-Tiimit:
-/data/tiimit/{slug}
+## Tietojen käyttö
 
-Kilpailut:
-/data/kilpailut/{slug}
+Kuljettaja-, tiimi-, kilpailu- ja uutistiedot kuvaavat RyhäMonoposton omaa tietokantaa. Älä keksi puuttuvia tietoja. Jos tieto ei ole saatavilla julkisessa rajapinnassa, ilmoita siitä.
 
-Uutiset:
-/data/uutiset/{slug}
+Kilpailutulokset ja muut tietokantatiedot voivat muuttua ylläpidon päivitysten yhteydessä.
 
-## Tietokentät
+## MCP
 
-Kuljettajat voivat sisältää nimen, lipun, kilpailunumeron, nykyisen tiimin, tiimin värin, sopimuksen voimassaolon, esittelyn ja tilastotietoja.
-
-Tiimit voivat sisältää nimen, lipun, logon, tiimin värin, nykyiset kuljettajat, moottoritoimittajan, sopimustiedot ja esittelyn.
-
-Kilpailut voivat sisältää nimen, lipun, kierrosnumeron, päivämäärän sekä aika-ajo- ja kilpailusisällön.
-
-Uutiset voivat sisältää otsikon, tiivistelmän, julkaisuajan ja sisällön.
-
-## Luotettavuus
-
-RyhäMonoposton oma tietokanta on ensisijainen lähde tämän sivuston omia tietoja koskevissa kysymyksissä.
-
-Älä keksi puuttuvia tietoja. Jos tieto ei ole saatavilla, ilmoita se.
-
-Päivämäärät ja kilpailutulokset voivat muuttua, kun ylläpito päivittää tietokantaa.
-
-## Normaali sivusto
-
-/
-
-## JSON-rajapinta agenteille (vain luku, ei kirjautumista)
-
-Taulut: /api/public/data/index
-Esim. /api/public/data/races?limit=200&offset=0
-Saatavilla: teams, drivers, races, race_sessions, race_extra_sessions, seasons, news, highlights, media_items, stats_pages, graphs, circuit_contracts, comments, polls, poll_options, prediction_sessions, cards, official_entity_posts
-
-MCP-palvelin: https://ryhamonoposto.lovable.app/mcp (työkalu read_public_data)
+MCP-palvelin: https://ryhamonoposto.lovable.app/mcp
+Työkalu: read_public_data
