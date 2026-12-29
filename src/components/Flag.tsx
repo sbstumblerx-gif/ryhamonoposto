@@ -1,5 +1,3 @@
-import React from "react";
-
 type FlagProps = {
   value?: string | null;
   className?: string;
