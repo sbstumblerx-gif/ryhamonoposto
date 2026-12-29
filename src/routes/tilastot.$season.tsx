@@ -6,6 +6,7 @@ import { getStandings } from "@/lib/stats.functions";
 import { seasonYearFromName, aggregateNationalityRows } from "@/lib/stats-compute";
 import { StandingsTable, STAT_FIELDS, type StatFieldKey } from "@/components/StandingsTable";
 import { Comments } from "@/components/Comments";
+import { DetailBackLink } from "@/components/DetailBackLink";
 import { useState } from "react";
 
 export const Route = createFileRoute("/tilastot/$season")({
@@ -57,9 +58,9 @@ function SeasonPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
+      <DetailBackLink to="/tilastot" label="Palaa tilastoihin" />
       <nav aria-label="Tilastokausien selaus" className="flex items-center justify-between gap-3 mb-4">
         {previousSeason ? <Link to="/tilastot/$season" params={{ season: previousSeason.slug }} className="inline-flex items-center gap-2 rounded border border-primary/40 px-3 py-2 text-sm hover:border-primary hover:bg-primary/10 transition" aria-label={`Edellinen kausi: ${previousSeason.name}`}><span aria-hidden="true">←</span><span className="hidden sm:inline">Edellinen</span></Link> : <Link to="/tilastot/koko-historia" className="inline-flex items-center gap-2 rounded border border-primary/40 px-3 py-2 text-sm hover:border-primary hover:bg-primary/10 transition" aria-label="Koko historia"><span aria-hidden="true">←</span><span className="hidden sm:inline">Koko historia</span></Link>}
-        <Link to="/tilastot" className="text-xs text-muted-foreground uppercase tracking-widest hover:text-primary">Kaudet</Link>
         {nextSeason ? <Link to="/tilastot/$season" params={{ season: nextSeason.slug }} className="inline-flex items-center gap-2 rounded border border-primary/40 px-3 py-2 text-sm hover:border-primary hover:bg-primary/10 transition" aria-label={`Seuraava kausi: ${nextSeason.name}`}><span className="hidden sm:inline">Seuraava</span><span aria-hidden="true">→</span></Link> : <span aria-disabled="true" aria-label="Ei seuraavaa kautta" className="px-3 py-2 opacity-30">→</span>}
       </nav>
       <h1 className="font-display uppercase tracking-widest text-2xl text-primary mt-2">{s?.name ?? season}</h1>
