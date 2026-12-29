@@ -1,3 +1,4 @@
+import { DetailBackLink } from "@/components/DetailBackLink";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { newsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
@@ -77,6 +78,7 @@ function NewsPage() {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8">
+      <DetailBackLink to="/uutiset" label="Palaa uutisiin" />
       <div className="text-xs text-muted-foreground uppercase tracking-widest">{new Date(n.published_at).toLocaleDateString("fi-FI")}</div>
       <h1 className="font-display uppercase tracking-widest text-2xl md:text-3xl mt-1">{n.title}</h1>
       <div className="hairline-red mt-3 mb-6" />
