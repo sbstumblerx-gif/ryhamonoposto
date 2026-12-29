@@ -125,7 +125,7 @@ function DriverPage() {
             <div><Flag value={d.flag} className="h-7 w-auto" /></div>
             <h1 className="font-display uppercase tracking-widest text-2xl md:text-4xl">{d.name}</h1>
           </div>
-          <div className="ml-auto"><RatingShield rating={Number(d.rating ?? 50)} className="w-14 md:w-16" /></div>
+          <div className="ml-auto"><RatingShield rating={Number(d.rating ?? 50)} colorKey={d.color_key} className="w-14 md:w-16" /></div>
         </div>
       </div>
       <div className="mx-auto max-w-4xl px-4 py-8">
