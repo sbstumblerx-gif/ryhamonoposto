@@ -7,6 +7,7 @@ import { useAdmin } from "@/components/admin-store";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Flag } from "@/components/Flag";
+import { RatingShield } from "@/components/DriverRating";
 
 export const Route = createFileRoute("/kuljettajat")({
   head: () => ({ meta: [{ title: "Kuljettajat — RyhäMonoposto" }, { name: "description", content: "Kaikki RyhäMonoposto-kuljettajat." }] }),
@@ -144,7 +145,7 @@ export function DriversList() {
           style={{ background: gradientFor(d.color_key) }}>
           <div className="flex items-center justify-between">
             <span className="font-display text-3xl">#{d.number}</span>
-            <Flag value={d.flag} className="h-6 w-auto" />
+            <div className="flex items-center gap-2"><RatingShield rating={Number(d.rating ?? 50)} className="w-8" /><Flag value={d.flag} className="h-6 w-auto" /></div>
           </div>
           <div className="font-display uppercase tracking-widest text-sm mt-2">
             {d.name}
