@@ -3,7 +3,7 @@ import { readPublicTable } from "@/lib/public-data.server";
 
 const SITE = "https://ryhamonoposto.lovable.app";
 const STATIC_PATHS = [
-  "/", "/kuljettajat", "/tiimit", "/kilpailut", "/uutiset",
+  "/", "/mika-on-ryhamonoposto", "/kuljettajat", "/tiimit", "/kilpailut", "/uutiset",
   "/tilastot", "/kalenteri",
 ] as const;
 
