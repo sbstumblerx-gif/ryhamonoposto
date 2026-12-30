@@ -155,6 +155,12 @@ function Home() {
         <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-14 text-center">
           <img src={logoAsset.url} alt="RyhäMonoposto" className="mx-auto h-16 md:h-24 w-auto" />
           <p className="mt-3 text-xs md:text-sm uppercase tracking-[0.3em] text-muted-foreground font-display">Viralliset kotisivut</p>
+          <Link
+            to="/mika-on-ryhamonoposto"
+            className="mt-4 inline-block text-xs uppercase tracking-widest text-primary underline-offset-4 hover:underline"
+          >
+            Mikä on RyhäMonoposto? →
+          </Link>
         </div>
       </section>
 
