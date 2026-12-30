@@ -76,7 +76,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="fi">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "SportsOrganization",
+            "name": "RyhäMonoposto",
+            "url": "https://ryhamonoposto.lovable.app/",
+            "description": "RyhäMonoposto on suomalainen virtuaalinen Formula-kilpailusarja ja yhteisö. Sivustolta löytyvät kilpailut, kuljettajat, tiimit, uutiset ja tilastot.",
+            "sport": "Sim racing"
+          }) }}
+        />
+      </head>
       <body>{children}<Scripts /></body>
     </html>
   );
