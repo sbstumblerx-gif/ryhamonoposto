@@ -46,8 +46,16 @@ export async function saveTeamStintRecord(input: {
   if (input.end_race_id && !end) throw new Error("Päätekilpailua ei löytynyt.");
   if (start && start.year !== input.start_year) throw new Error("Alkukilpailun vuosi ei vastaa jakson vuotta.");
   if (end && end.year !== input.end_year) throw new Error("Päätekilpailun vuosi ei vastaa jakson päättymisvuotta.");
-  if (start && end && (start.year! > end.year! || (start.year === end.year && ((start.round_number ?? 999) > (end.round_number ?? 999))))) {
-    throw new Error("Alkukilpailu ei voi olla päätekilpailun jälkeen.");
+  if (start && end) {
+    const ordered = [...(races ?? [])].sort((a: any, b: any) =>
+      (raceYear(a) ?? 9999) - (raceYear(b) ?? 9999)
+      || (a.round_number ?? 999) - (b.round_number ?? 999)
+      || (a.race_date ?? "").localeCompare(b.race_date ?? "")
+      || a.name.localeCompare(b.name, "fi")
+    );
+    const startIndex = ordered.findIndex((race: any) => race.id === start.id);
+    const endIndex = ordered.findIndex((race: any) => race.id === end.id);
+    if (startIndex > endIndex) throw new Error("Alkukilpailu ei voi olla päätekilpailun jälkeen.");
   }
   if (input.end_year != null && input.end_year < input.start_year) throw new Error("Päättymisvuosi ei voi olla alkamisvuotta aiempi.");
   const payload = {
