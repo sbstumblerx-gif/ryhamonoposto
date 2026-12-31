@@ -65,6 +65,10 @@ export async function saveTeamStintRecord(input: {
     const occupied = (currentRaceSeats ?? []).filter(row => row.driver_id !== driver.id && row.id !== input.id);
     if (occupied.length >= 2) throw new Error("Tiimillä voi olla enintään kaksi aktiivista kilpakuljettajaa.");
   }
+  const previous = input.id
+    ? await supabaseAdmin.from("driver_team_stints").select("driver_id,team_id").eq("id", input.id).maybeSingle()
+    : null;
+  if (previous?.error) throw previous.error;
   const payload = {
     driver_id: driver.id, team_id: team.id, role: input.role, start_year: input.start_year, end_year: input.end_year,
     start_race_id: input.start_race_id, end_race_id: input.end_race_id,
@@ -88,6 +92,15 @@ export async function saveTeamStintRecord(input: {
     : await supabaseAdmin.from("driver_team_stints").insert(payload).select().single();
   if (write.error) throw write.error;
   await syncLegacyStints(driver, team, input);
+  if (previous?.data && (previous.data.driver_id !== driver.id || previous.data.team_id !== team.id)) {
+    const [{ data: oldDriver, error: oldDriverError }, { data: oldTeam, error: oldTeamError }] = await Promise.all([
+      supabaseAdmin.from("drivers").select("id,slug,current_team_slug,current_team_since,current_team_is_reserve,former_teams").eq("id", previous.data.driver_id).single(),
+      supabaseAdmin.from("teams").select("id,slug,current_driver_slugs,former_lineups").eq("id", previous.data.team_id).single(),
+    ]);
+    if (oldDriverError) throw oldDriverError;
+    if (oldTeamError) throw oldTeamError;
+    await syncLegacyStints(oldDriver, oldTeam, input);
+  }
   return write.data;
 }
 
