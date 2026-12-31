@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, notFound } from "@tanstack/react-router";
-import { driverQuery, teamsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
+import { driverQuery, teamsQuery, driverTeamStintsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getDriver, updateDriver, deleteDriver, updateDriverRating } from "@/lib/content.functions";
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/kuljettajat/$slug")({
     const [d, teams] = await Promise.all([
       context.queryClient.ensureQueryData(driverQuery(params.slug)),
       context.queryClient.ensureQueryData(teamsQuery()),
+      context.queryClient.ensureQueryData(driverTeamStintsQuery(params.slug)),
     ]);
     if (!d) throw notFound();
     const teamSlug = d.current_team_slug ?? d.team_slug;
