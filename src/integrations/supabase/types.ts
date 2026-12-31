@@ -418,6 +418,75 @@ export type Database = {
           },
         ]
       }
+      driver_team_stints: {
+        Row: {
+          created_at: string
+          driver_id: string
+          end_race_id: string | null
+          end_year: number | null
+          id: string
+          role: string
+          start_race_id: string | null
+          start_year: number
+          team_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          driver_id: string
+          end_race_id?: string | null
+          end_year?: number | null
+          id?: string
+          role?: string
+          start_race_id?: string | null
+          start_year: number
+          team_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          driver_id?: string
+          end_race_id?: string | null
+          end_year?: number | null
+          id?: string
+          role?: string
+          start_race_id?: string | null
+          start_year?: number
+          team_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "driver_team_stints_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_team_stints_end_race_id_fkey"
+            columns: ["end_race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_team_stints_start_race_id_fkey"
+            columns: ["start_race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "driver_team_stints_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           color_key: string

@@ -14,6 +14,7 @@ import { Route as AanestyksetRouteImport } from './routes/aanestykset'
 import { Route as AdminJulkaisutRouteImport } from './routes/admin-julkaisut'
 import { Route as AsetuksetRouteImport } from './routes/asetukset'
 import { Route as DataRouteImport } from './routes/data'
+import { Route as Google930fc1f21543c7e5DothtmlRouteImport } from './routes/google930fc1f21543c7e5[.]html'
 import { Route as GraphicsRouteImport } from './routes/graphics'
 import { Route as IlmoituksetRouteImport } from './routes/ilmoitukset'
 import { Route as KalenteriRouteImport } from './routes/kalenteri'
@@ -22,12 +23,14 @@ import { Route as KokoelmaRouteImport } from './routes/kokoelma'
 import { Route as KuljettajatRouteImport } from './routes/kuljettajat'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MikaOnRyhamonopostoRouteImport } from './routes/mika-on-ryhamonoposto'
 import { Route as OmatPostauksetRouteImport } from './routes/omat-postaukset'
 import { Route as PelaaRouteImport } from './routes/pelaa'
 import { Route as PostauksetRouteImport } from './routes/postaukset'
 import { Route as ProfiiliRouteImport } from './routes/profiili'
 import { Route as SarjatRouteImport } from './routes/sarjat'
 import { Route as SeuratutRouteImport } from './routes/seuratut'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SopimuksetRouteImport } from './routes/sopimukset'
 import { Route as TekoalytilaRouteImport } from './routes/tekoalytila'
 import { Route as TiimitRouteImport } from './routes/tiimit'
@@ -87,6 +90,12 @@ const DataRoute = DataRouteImport.update({
   path: '/data',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Google930fc1f21543c7e5DothtmlRoute =
+  Google930fc1f21543c7e5DothtmlRouteImport.update({
+    id: '/google930fc1f21543c7e5.html',
+    path: '/google930fc1f21543c7e5.html',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GraphicsRoute = GraphicsRouteImport.update({
   id: '/graphics',
   path: '/graphics',
@@ -127,6 +136,11 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MikaOnRyhamonopostoRoute = MikaOnRyhamonopostoRouteImport.update({
+  id: '/mika-on-ryhamonoposto',
+  path: '/mika-on-ryhamonoposto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OmatPostauksetRoute = OmatPostauksetRouteImport.update({
   id: '/omat-postaukset',
   path: '/omat-postaukset',
@@ -155,6 +169,11 @@ const SarjatRoute = SarjatRouteImport.update({
 const SeuratutRoute = SeuratutRouteImport.update({
   id: '/seuratut',
   path: '/seuratut',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SopimuksetRoute = SopimuksetRouteImport.update({
@@ -330,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/admin-julkaisut': typeof AdminJulkaisutRoute
   '/asetukset': typeof AsetuksetRoute
   '/data': typeof DataRouteWithChildren
+  '/google930fc1f21543c7e5.html': typeof Google930fc1f21543c7e5DothtmlRoute
   '/graphics': typeof GraphicsRouteWithChildren
   '/ilmoitukset': typeof IlmoituksetRoute
   '/kalenteri': typeof KalenteriRoute
@@ -338,12 +358,14 @@ export interface FileRoutesByFullPath {
   '/kuljettajat': typeof KuljettajatRouteWithChildren
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
   '/profiili': typeof ProfiiliRoute
   '/sarjat': typeof SarjatRouteWithChildren
   '/seuratut': typeof SeuratutRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sopimukset': typeof SopimuksetRoute
   '/tekoalytila': typeof TekoalytilaRoute
   '/tiimit': typeof TiimitRouteWithChildren
@@ -384,18 +406,21 @@ export interface FileRoutesByTo {
   '/admin-julkaisut': typeof AdminJulkaisutRoute
   '/asetukset': typeof AsetuksetRoute
   '/data': typeof DataRouteWithChildren
+  '/google930fc1f21543c7e5.html': typeof Google930fc1f21543c7e5DothtmlRoute
   '/graphics': typeof GraphicsRouteWithChildren
   '/ilmoitukset': typeof IlmoituksetRoute
   '/kalenteri': typeof KalenteriRoute
   '/kokoelma': typeof KokoelmaRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
   '/profiili': typeof ProfiiliRoute
   '/sarjat': typeof SarjatRouteWithChildren
   '/seuratut': typeof SeuratutRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sopimukset': typeof SopimuksetRoute
   '/tekoalytila': typeof TekoalytilaRoute
   '/veikkaa': typeof VeikkaaRoute
@@ -434,6 +459,7 @@ export interface FileRoutesById {
   '/admin-julkaisut': typeof AdminJulkaisutRoute
   '/asetukset': typeof AsetuksetRoute
   '/data': typeof DataRouteWithChildren
+  '/google930fc1f21543c7e5.html': typeof Google930fc1f21543c7e5DothtmlRoute
   '/graphics': typeof GraphicsRouteWithChildren
   '/ilmoitukset': typeof IlmoituksetRoute
   '/kalenteri': typeof KalenteriRoute
@@ -442,12 +468,14 @@ export interface FileRoutesById {
   '/kuljettajat': typeof KuljettajatRouteWithChildren
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
+  '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
   '/profiili': typeof ProfiiliRoute
   '/sarjat': typeof SarjatRouteWithChildren
   '/seuratut': typeof SeuratutRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sopimukset': typeof SopimuksetRoute
   '/tekoalytila': typeof TekoalytilaRoute
   '/tiimit': typeof TiimitRouteWithChildren
@@ -490,6 +518,7 @@ export interface FileRouteTypes {
     | '/admin-julkaisut'
     | '/asetukset'
     | '/data'
+    | '/google930fc1f21543c7e5.html'
     | '/graphics'
     | '/ilmoitukset'
     | '/kalenteri'
@@ -498,12 +527,14 @@ export interface FileRouteTypes {
     | '/kuljettajat'
     | '/login'
     | '/mcp'
+    | '/mika-on-ryhamonoposto'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
     | '/profiili'
     | '/sarjat'
     | '/seuratut'
+    | '/sitemap.xml'
     | '/sopimukset'
     | '/tekoalytila'
     | '/tiimit'
@@ -544,18 +575,21 @@ export interface FileRouteTypes {
     | '/admin-julkaisut'
     | '/asetukset'
     | '/data'
+    | '/google930fc1f21543c7e5.html'
     | '/graphics'
     | '/ilmoitukset'
     | '/kalenteri'
     | '/kokoelma'
     | '/login'
     | '/mcp'
+    | '/mika-on-ryhamonoposto'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
     | '/profiili'
     | '/sarjat'
     | '/seuratut'
+    | '/sitemap.xml'
     | '/sopimukset'
     | '/tekoalytila'
     | '/veikkaa'
@@ -593,6 +627,7 @@ export interface FileRouteTypes {
     | '/admin-julkaisut'
     | '/asetukset'
     | '/data'
+    | '/google930fc1f21543c7e5.html'
     | '/graphics'
     | '/ilmoitukset'
     | '/kalenteri'
@@ -601,12 +636,14 @@ export interface FileRouteTypes {
     | '/kuljettajat'
     | '/login'
     | '/mcp'
+    | '/mika-on-ryhamonoposto'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
     | '/profiili'
     | '/sarjat'
     | '/seuratut'
+    | '/sitemap.xml'
     | '/sopimukset'
     | '/tekoalytila'
     | '/tiimit'
@@ -648,6 +685,7 @@ export interface RootRouteChildren {
   AdminJulkaisutRoute: typeof AdminJulkaisutRoute
   AsetuksetRoute: typeof AsetuksetRoute
   DataRoute: typeof DataRouteWithChildren
+  Google930fc1f21543c7e5DothtmlRoute: typeof Google930fc1f21543c7e5DothtmlRoute
   GraphicsRoute: typeof GraphicsRouteWithChildren
   IlmoituksetRoute: typeof IlmoituksetRoute
   KalenteriRoute: typeof KalenteriRoute
@@ -656,12 +694,14 @@ export interface RootRouteChildren {
   KuljettajatRoute: typeof KuljettajatRouteWithChildren
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
+  MikaOnRyhamonopostoRoute: typeof MikaOnRyhamonopostoRoute
   OmatPostauksetRoute: typeof OmatPostauksetRoute
   PelaaRoute: typeof PelaaRoute
   PostauksetRoute: typeof PostauksetRoute
   ProfiiliRoute: typeof ProfiiliRoute
   SarjatRoute: typeof SarjatRouteWithChildren
   SeuratutRoute: typeof SeuratutRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SopimuksetRoute: typeof SopimuksetRoute
   TekoalytilaRoute: typeof TekoalytilaRoute
   TiimitRoute: typeof TiimitRouteWithChildren
@@ -715,6 +755,13 @@ declare module '@tanstack/react-router' {
       path: '/data'
       fullPath: '/data'
       preLoaderRoute: typeof DataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/google930fc1f21543c7e5.html': {
+      id: '/google930fc1f21543c7e5.html'
+      path: '/google930fc1f21543c7e5.html'
+      fullPath: '/google930fc1f21543c7e5.html'
+      preLoaderRoute: typeof Google930fc1f21543c7e5DothtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/graphics': {
@@ -773,6 +820,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mika-on-ryhamonoposto': {
+      id: '/mika-on-ryhamonoposto'
+      path: '/mika-on-ryhamonoposto'
+      fullPath: '/mika-on-ryhamonoposto'
+      preLoaderRoute: typeof MikaOnRyhamonopostoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/omat-postaukset': {
       id: '/omat-postaukset'
       path: '/omat-postaukset'
@@ -813,6 +867,13 @@ declare module '@tanstack/react-router' {
       path: '/seuratut'
       fullPath: '/seuratut'
       preLoaderRoute: typeof SeuratutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sopimukset': {
@@ -1164,6 +1225,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminJulkaisutRoute: AdminJulkaisutRoute,
   AsetuksetRoute: AsetuksetRoute,
   DataRoute: DataRouteWithChildren,
+  Google930fc1f21543c7e5DothtmlRoute: Google930fc1f21543c7e5DothtmlRoute,
   GraphicsRoute: GraphicsRouteWithChildren,
   IlmoituksetRoute: IlmoituksetRoute,
   KalenteriRoute: KalenteriRoute,
@@ -1172,12 +1234,14 @@ const rootRouteChildren: RootRouteChildren = {
   KuljettajatRoute: KuljettajatRouteWithChildren,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
+  MikaOnRyhamonopostoRoute: MikaOnRyhamonopostoRoute,
   OmatPostauksetRoute: OmatPostauksetRoute,
   PelaaRoute: PelaaRoute,
   PostauksetRoute: PostauksetRoute,
   ProfiiliRoute: ProfiiliRoute,
   SarjatRoute: SarjatRouteWithChildren,
   SeuratutRoute: SeuratutRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SopimuksetRoute: SopimuksetRoute,
   TekoalytilaRoute: TekoalytilaRoute,
   TiimitRoute: TiimitRouteWithChildren,
