@@ -79,7 +79,7 @@ export async function saveTeamStintRecord(input: {
 async function syncLegacyStints(driver: any, team: any, _input: { driver_slug: string; team_slug: string; role: TeamStintRole; start_year: number; end_year: number | null }) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: driverRows, error: driverRowsError } = await supabaseAdmin
-    .from("driver_team_stints").select("role,start_year,end_year,teams!inner(slug)")
+    .from("driver_team_stints").select("role,start_year,end_year,teams!inner(id,slug)")
     .eq("driver_id", driver.id).order("start_year", { ascending: false });
   if (driverRowsError) throw driverRowsError;
   const rows = (driverRows ?? []) as any[];
