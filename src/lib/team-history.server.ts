@@ -58,6 +58,13 @@ export async function saveTeamStintRecord(input: {
     if (startIndex > endIndex) throw new Error("Alkukilpailu ei voi olla päätekilpailun jälkeen.");
   }
   if (input.end_year != null && input.end_year < input.start_year) throw new Error("Päättymisvuosi ei voi olla alkamisvuotta aiempi.");
+  if (input.end_year == null && input.role === "race") {
+    const { data: currentRaceSeats, error: seatsError } = await supabaseAdmin.from("driver_team_stints")
+      .select("id,driver_id").eq("team_id", team.id).eq("role", "race").is("end_year", null);
+    if (seatsError) throw seatsError;
+    const occupied = (currentRaceSeats ?? []).filter(row => row.driver_id !== driver.id && row.id !== input.id);
+    if (occupied.length >= 2) throw new Error("Tiimillä voi olla enintään kaksi aktiivista kilpakuljettajaa.");
+  }
   const payload = {
     driver_id: driver.id, team_id: team.id, role: input.role, start_year: input.start_year, end_year: input.end_year,
     start_race_id: input.start_race_id, end_race_id: input.end_race_id,
