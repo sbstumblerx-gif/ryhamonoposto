@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
-type BackRoute = "/" | "/kuljettajat" | "/tiimit" | "/kilpailut" | "/uutiset" | "/sarjat" | "/graphics";
+type BackRoute = "/" | "/kuljettajat" | "/tiimit" | "/kilpailut" | "/uutiset" | "/sarjat" | "/graphics" | "/tilastot";
 
 export function DetailBackLink({ to, label }: { to: BackRoute; label: string }) {
   return (
