@@ -129,7 +129,7 @@ export function DriversList() {
       active: sortWithin(drivers.filter(isActive)),
       inactive: sortWithin(drivers.filter(d => !isActive(d))),
     };
-  }, [filter, drivers]);
+  }, [filter, drivers, stintsQ.data]);
 
   function Card({ d }: { d: any }) {
     return (
