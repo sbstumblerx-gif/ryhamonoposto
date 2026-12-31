@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listTeams, createTeam, deleteTeam, listDrivers } from "@/lib/content.functions";
+import { listTeamStints } from "@/lib/team-history.functions";
 import { colorFor, gradientFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { useMemo, useState } from "react";
@@ -18,12 +19,14 @@ type TeamFilter = "alpha" | "flag";
 export function TeamsList() {
   const list = useServerFn(listTeams);
   const driversFn = useServerFn(listDrivers);
+  const stintsFn = useServerFn(listTeamStints);
   const create = useServerFn(createTeam);
   const del = useServerFn(deleteTeam);
   const qc = useQueryClient();
   const admin = useAdmin();
   const q = useQuery({ queryKey: ["teams"], queryFn: () => list() });
   const driversQ = useQuery({ queryKey: ["drivers"], queryFn: () => driversFn() });
+  const stintsQ = useQuery({ queryKey: ["team-stints-all"], queryFn: () => stintsFn({ data: {} }) });
 
   const [name, setName] = useState("");
   const [flag, setFlag] = useState("");
@@ -46,18 +49,10 @@ export function TeamsList() {
     await qc.invalidateQueries({ queryKey: ["teams"] });
   }
 
-  // Active = has at least one current driver assigned (from either side).
-  const activeTeamSlugs = useMemo(() => {
-    const s = new Set<string>();
-    for (const t of q.data ?? []) {
-      const cur = Array.isArray(t.current_driver_slugs) ? (t.current_driver_slugs as string[]) : [];
-      if (cur.filter(Boolean).length > 0) s.add(t.slug);
-    }
-    for (const d of driversQ.data ?? []) {
-      if (d.current_team_slug) s.add(d.current_team_slug);
-    }
-    return s;
-  }, [q.data, driversQ.data]);
+  // A team is active when a driver has an open stint in it.
+  const activeTeamSlugs = useMemo(() => new Set(
+    (stintsQ.data?.stints ?? []).filter(stint => stint.end_year == null).map(stint => stint.team_slug),
+  ), [stintsQ.data]);
 
   const groups = useMemo(() => {
     const rows = [...(q.data ?? [])];
