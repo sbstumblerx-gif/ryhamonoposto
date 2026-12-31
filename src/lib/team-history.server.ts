@@ -76,24 +76,47 @@ export async function saveTeamStintRecord(input: {
   return write.data;
 }
 
-async function syncLegacyStints(driver: any, team: any, input: { driver_slug: string; team_slug: string; role: TeamStintRole; start_year: number; end_year: number | null }) {
+async function syncLegacyStints(driver: any, team: any, _input: { driver_slug: string; team_slug: string; role: TeamStintRole; start_year: number; end_year: number | null }) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: all, error } = await supabaseAdmin.from("driver_team_stints").select("role,start_year,end_year,teams!inner(slug)").eq("driver_id", driver.id).order("start_year", { ascending: false });
-  if (error) throw error;
-  const rows = (all ?? []) as any[];
+  const { data: driverRows, error: driverRowsError } = await supabaseAdmin
+    .from("driver_team_stints").select("role,start_year,end_year,teams!inner(slug)")
+    .eq("driver_id", driver.id).order("start_year", { ascending: false });
+  if (driverRowsError) throw driverRowsError;
+  const rows = (driverRows ?? []) as any[];
   const current = rows.find(row => row.end_year == null);
-  const former = rows.filter(row => row.end_year != null).map(row => ({ slug: row.teams.slug, from: row.start_year, to: row.end_year, is_reserve: row.role === "reserve" }));
-  await supabaseAdmin.from("drivers").update({
+  const former = rows.filter(row => row.end_year != null).map(row => ({
+    slug: row.teams.slug, from: row.start_year, to: row.end_year, is_reserve: row.role === "reserve",
+  }));
+  const { error: driverUpdateError } = await supabaseAdmin.from("drivers").update({
     current_team_slug: current?.teams?.slug ?? null,
     current_team_since: current?.start_year ?? null,
     current_team_is_reserve: current?.role === "reserve",
     former_teams: former,
   }).eq("id", driver.id);
-  const { data: teamRows, error: teamsError } = await supabaseAdmin.from("driver_team_stints").select("role,start_year,end_year,drivers!inner(slug)").eq("team_id", team.id).order("start_year", { ascending: false });
-  if (teamsError) throw teamsError;
-  const currentDrivers = (teamRows ?? []).filter((row: any) => row.end_year == null && row.role === "race").map((row: any) => row.drivers.slug).slice(0, 2);
-  const formerLineups = (teamRows ?? []).filter((row: any) => row.end_year != null && row.role === "race").map((row: any) => ({ from: row.start_year, to: row.end_year, driver_slugs: [row.drivers.slug, row.drivers.slug] }));
-  await supabaseAdmin.from("teams").update({ current_driver_slugs: currentDrivers, former_lineups: formerLineups }).eq("id", team.id);
+  if (driverUpdateError) throw driverUpdateError;
+
+  const teamIds = [...new Set([team.id, ...rows.map(row => row.teams?.id).filter(Boolean)])];
+  for (const teamId of teamIds) {
+    const { data: teamRows, error: teamRowsError } = await supabaseAdmin
+      .from("driver_team_stints").select("role,start_year,end_year,drivers!inner(slug)")
+      .eq("team_id", teamId).order("start_year", { ascending: false });
+    if (teamRowsError) throw teamRowsError;
+    const entries = (teamRows ?? []) as any[];
+    const currentDrivers = entries.filter(row => row.end_year == null && row.role === "race").map(row => row.drivers.slug).slice(0, 2);
+    const groups = new Map<string, { from: number; to: number; slugs: string[] }>();
+    for (const row of entries.filter(row => row.end_year != null && row.role === "race")) {
+      const key = `${row.start_year}:${row.end_year}`;
+      const group = groups.get(key) ?? { from: row.start_year, to: row.end_year, slugs: [] };
+      if (!group.slugs.includes(row.drivers.slug)) group.slugs.push(row.drivers.slug);
+      groups.set(key, group);
+    }
+    const formerLineups = [...groups.values()].filter(group => group.slugs.length >= 2).map(group => ({
+      from: group.from, to: group.to, driver_slugs: [group.slugs[0], group.slugs[1]],
+    }));
+    const { error: teamUpdateError } = await supabaseAdmin.from("teams")
+      .update({ current_driver_slugs: currentDrivers, former_lineups: formerLineups }).eq("id", teamId);
+    if (teamUpdateError) throw teamUpdateError;
+  }
 }
 
 export async function deleteTeamStintRecord(id: string) {
