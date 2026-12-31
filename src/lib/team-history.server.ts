@@ -39,7 +39,7 @@ export async function saveTeamStintRecord(input: {
   if (driverError) throw driverError;
   if (teamError) throw teamError;
   if (racesError) throw racesError;
-  const raceMap = new Map((races ?? []).map((r: any) => [r.id, { ...r, year: raceYear(r) }]));
+  const raceMap = new Map((races ?? []).map((r: any) => [r.id, { ...r, year: raceYear(r) }] as const));
   const start = input.start_race_id ? raceMap.get(input.start_race_id) : null;
   const end = input.end_race_id ? raceMap.get(input.end_race_id) : null;
   if (input.start_race_id && !start) throw new Error("Alkukilpailua ei löytynyt.");
