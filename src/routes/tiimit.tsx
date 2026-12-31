@@ -115,7 +115,7 @@ export function TeamsList() {
                     className="rounded-lg overflow-hidden border border-primary/30 hover:border-primary transition p-5 min-h-28 flex items-end"
                     style={{ background: gradientFor(t.color_key) }}>
                     <div>
-                      <div className="text-xl">{t.flag}</div>
+                      <div className="flex items-center min-h-7"><Flag value={t.flag} alt={`${t.name} lippu`} className="h-6 w-auto" /></div>
                       <div className="font-display uppercase tracking-widest">{t.name}</div>
                     </div>
                   </Link>
