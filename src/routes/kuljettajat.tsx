@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listDrivers, listTeams, createDriver, deleteDriver } from "@/lib/content.functions";
+import { listTeamStints } from "@/lib/team-history.functions";
 import { gradientFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
 import { useMemo, useState } from "react";
@@ -21,10 +22,12 @@ export function DriversList() {
   const teamsFn = useServerFn(listTeams);
   const create = useServerFn(createDriver);
   const del = useServerFn(deleteDriver);
+  const stintsFn = useServerFn(listTeamStints);
   const qc = useQueryClient();
   const admin = useAdmin();
   const q = useQuery({ queryKey: ["drivers"], queryFn: () => list() });
   const teamsQ = useQuery({ queryKey: ["teams"], queryFn: () => teamsFn() });
+  const stintsQ = useQuery({ queryKey: ["team-stints-all"], queryFn: () => stintsFn({ data: {} }) });
 
   const [name, setName] = useState("");
   const [flag, setFlag] = useState("");
@@ -52,15 +55,14 @@ export function DriversList() {
   const teamName = useMemo(() => new Map(teams.map(t => [t.slug, t.name] as const)), [teams]);
   const drivers = q.data ?? [];
 
-  function isActive(d: any) { return !!d.current_team_slug; }
+  function isActive(d: any) { return (stintsQ.data?.stints ?? []).some(stint => stint.driver_slug === d.slug && stint.end_year == null); }
 
   // A driver counts as a "reserve" for badge/sorting purposes either through
   // their current team assignment, or — once they've moved on — through the
   // most recent former-team stint that's flagged as a reserve spell.
   function isReserveDisplay(d: any): boolean {
-    if (d.current_team_slug) return !!d.current_team_is_reserve;
-    const former = Array.isArray(d.former_teams) ? d.former_teams : [];
-    return !!(former[0] as any)?.is_reserve;
+    const latest = (stintsQ.data?.stints ?? []).filter(stint => stint.driver_slug === d.slug).sort((a, b) => b.start_year - a.start_year)[0];
+    return latest?.role === "reserve";
   }
 
   function sortWithin(rows: any[]): any[] {
@@ -82,26 +84,16 @@ export function DriversList() {
     const reserveMap = new Map<string, any[]>();
     const formerMap = new Map<string, any[]>();
     const noTeam: any[] = [];
+    const stintRows = stintsQ.data?.stints ?? [];
     for (const d of drivers) {
-      if (d.current_team_slug) {
-        const map = d.current_team_is_reserve ? reserveMap : activeMap;
-        const arr = map.get(d.current_team_slug) ?? [];
-        arr.push(d);
-        map.set(d.current_team_slug, arr);
-      } else {
-        // Attach to first former team if any, else "no team"
-        const former = Array.isArray(d.former_teams) ? (d.former_teams as any[]) : [];
-        const first = former[0] as any;
-        const slug = typeof first === "object" && first ? first.slug : undefined;
-        if (slug) {
-          const map = first.is_reserve ? reserveMap : formerMap;
-          const arr = map.get(slug) ?? [];
-          arr.push(d);
-          map.set(slug, arr);
-        } else {
-          noTeam.push(d);
-        }
-      }
+      const history = stintRows.filter(stint => stint.driver_slug === d.slug).sort((a, b) => b.start_year - a.start_year);
+      const current = history.find(stint => stint.end_year == null);
+      const latest = current ?? history[0];
+      if (!latest) { noTeam.push(d); continue; }
+      const map = current ? (current.role === "reserve" ? reserveMap : activeMap) : (latest.role === "reserve" ? reserveMap : formerMap);
+      const arr = map.get(latest.team_slug) ?? [];
+      arr.push(d);
+      map.set(latest.team_slug, arr);
     }
     const sections: { label: string; color: string | null; drivers: any[] }[] = [];
     // Active teams (any team that has at least 1 active/reserve/former driver)
@@ -128,7 +120,7 @@ export function DriversList() {
     });
     if (noTeam.length) sections.push({ label: "Ei tiimiä", color: null, drivers: noTeam.sort((a, b) => a.name.localeCompare(b.name, "fi")) });
     return sections;
-  }, [filter, drivers, teams]);
+  }, [filter, drivers, teams, stintsQ.data]);
 
   const flat = useMemo(() => {
     if (filter === "team") return null;
