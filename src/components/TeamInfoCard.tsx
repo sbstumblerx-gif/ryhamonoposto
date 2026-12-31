@@ -8,6 +8,7 @@ import { SmartText } from "@/components/SmartText";
 import { useEntityIndex } from "@/components/useEntityIndex";
 import { toast } from "sonner";
 import { Flag } from "@/components/Flag";
+import { TeamStintHistory } from "@/components/TeamStintHistory";
 
 type TeamLineup = { from: number; to: number; driver_slugs: [string, string] };
 type Team = {
@@ -68,75 +69,7 @@ export function TeamInfoCard({ team, isAdmin }: { team: Team; isAdmin: boolean }
         )}
       </div>
 
-      <section>
-        <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2 font-display">Nykyiset kuljettajat</div>
-        {isAdmin ? (
-          <div className="grid md:grid-cols-2 gap-2">
-            {[0, 1].map((slot) => driverSelect(current[slot] ?? "", (slug) => {
-              const next = [...current];
-              next[slot] = slug;
-              patch({ current_driver_slugs: next.filter(Boolean) });
-            }))}
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {current.filter(Boolean).map((slug) => {
-              const driver = driverBySlug.get(slug);
-              return driver ? (
-                <Link key={slug} to="/kuljettajat/$slug" params={{ slug: driver.slug }} className="card-dark px-3 py-2 font-display uppercase tracking-widest text-primary hover:border-primary transition">
-                  {driver.name}
-                </Link>
-              ) : null;
-            })}
-            {current.filter(Boolean).length === 0 && <span className="italic text-muted-foreground text-sm">Ei asetettu.</span>}
-          </div>
-        )}
-      </section>
-
-      <section>
-        <div className="flex items-center justify-between mb-2 gap-3">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground font-display">Entiset kokoonpanot</div>
-          {isAdmin && (
-            <button onClick={() => patch({ former_lineups: [...lineups, { from: 2025, to: 2025, driver_slugs: [drivers[0]?.slug ?? "", drivers[1]?.slug ?? drivers[0]?.slug ?? ""] }] })} className="text-xs bg-primary text-primary-foreground rounded px-3 py-1 font-display uppercase tracking-widest">
-              + Lisää kokoonpano
-            </button>
-          )}
-        </div>
-        <ul className="space-y-2">
-          {lineups.map((lineup, index) => (
-            <li key={index} className="card-dark p-3 flex flex-wrap items-center gap-2">
-              {isAdmin ? (
-                <>
-                  <select value={lineup.from} onChange={(event) => { const next = [...lineups]; next[index] = { ...lineup, from: Number(event.target.value) }; patch({ former_lineups: next }); }} className="bg-black/70 border border-primary/30 rounded p-2 font-display">
-                    {YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
-                  </select>
-                  <span>–</span>
-                  <select value={lineup.to} onChange={(event) => { const next = [...lineups]; next[index] = { ...lineup, to: Number(event.target.value) }; patch({ former_lineups: next }); }} className="bg-black/70 border border-primary/30 rounded p-2 font-display">
-                    {YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
-                  </select>
-                  {[0, 1].map((slot) => driverSelect(lineup.driver_slugs[slot] ?? "", (slug) => {
-                    const next = [...lineups];
-                    const pair = [...lineup.driver_slugs] as [string, string];
-                    pair[slot] = slug;
-                    next[index] = { ...lineup, driver_slugs: pair };
-                    patch({ former_lineups: next });
-                  }))}
-                  <button onClick={() => patch({ former_lineups: lineups.filter((_, i) => i !== index) })} className="text-xs border border-primary/50 rounded px-2 py-1 hover:bg-primary/20">Poista</button>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs text-muted-foreground font-display">{lineup.from}{lineup.from !== lineup.to ? `–${lineup.to}` : ""}</span>
-                  {lineup.driver_slugs.map((slug) => {
-                    const driver = driverBySlug.get(slug);
-                    return driver ? <Link key={slug} to="/kuljettajat/$slug" params={{ slug: driver.slug }} className="font-display uppercase tracking-widest text-primary hover:underline">{driver.name}</Link> : null;
-                  })}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-        {lineups.length === 0 && !isAdmin && <div className="italic text-muted-foreground text-sm">Ei entisiä kokoonpanoja.</div>}
-      </section>
+      <TeamStintHistory teamSlug={team.slug} isAdmin={isAdmin} />
 
       <section>
         <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2 font-display">Pikatietokortti</div>
