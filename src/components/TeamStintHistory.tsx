@@ -64,6 +64,9 @@ export function TeamStintHistory({ driverSlug, teamSlug, isAdmin }: Props) {
       await qc.invalidateQueries({ queryKey: key });
       await qc.invalidateQueries({ queryKey: ["driver", selectedDriver] });
       await qc.invalidateQueries({ queryKey: ["team", selectedTeam] });
+      await qc.invalidateQueries({ queryKey: ["team-stints-all"] });
+      await qc.invalidateQueries({ queryKey: ["drivers"] });
+      await qc.invalidateQueries({ queryKey: ["teams"] });
       setEditing(null);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "Tallennus epäonnistui.");
@@ -75,6 +78,11 @@ export function TeamStintHistory({ driverSlug, teamSlug, isAdmin }: Props) {
     try {
       await remove({ data: { id } });
       await qc.invalidateQueries({ queryKey: key });
+      await qc.invalidateQueries({ queryKey: ["team-stints-all"] });
+      if (driverSlug) await qc.invalidateQueries({ queryKey: ["driver", driverSlug] });
+      if (teamSlug) await qc.invalidateQueries({ queryKey: ["team", teamSlug] });
+      await qc.invalidateQueries({ queryKey: ["drivers"] });
+      await qc.invalidateQueries({ queryKey: ["teams"] });
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "Poisto epäonnistui.");
     }
