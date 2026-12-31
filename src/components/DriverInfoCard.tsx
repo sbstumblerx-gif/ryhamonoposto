@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listTeams, updateDriver } from "@/lib/content.functions";
+import { updateDriver } from "@/lib/content.functions";
 import { updateDriverContract, ContractUntil, type ContractUntilValue } from "@/lib/driver-contract.functions";
 import { EditableText } from "@/components/EditableText";
 import { SmartText } from "@/components/SmartText";
@@ -11,22 +10,16 @@ import { toast } from "sonner";
 import { Flag } from "@/components/Flag";
 import { TeamStintHistory } from "@/components/TeamStintHistory";
 
-type FormerTeam = { slug: string; from: number; to: number; is_reserve?: boolean };
 type Driver = {
   slug: string;
   name: string;
   number: number | null;
   flag: string;
   info_card: string | null;
-  current_team_slug: string | null;
-  current_team_since: number | null;
-  current_team_is_reserve?: boolean | null;
   current_contract_until?: ContractUntilValue | null;
   contract_start_year?: number | null;
-  former_teams: FormerTeam[] | null;
 };
 
-const YEARS = Array.from({ length: 2100 - 2025 + 1 }, (_, i) => 2025 + i);
 const CONTRACT_OPTIONS = ["none", ...Array.from({ length: 2040 - 2026 + 1 }, (_, i) => String(2026 + i)), "unknown"] as ContractUntilValue[];
 
 function contractLabel(value: ContractUntilValue | null | undefined) {
@@ -37,14 +30,10 @@ function contractLabel(value: ContractUntilValue | null | undefined) {
 }
 
 export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: boolean }) {
-  const teamsQ = useQuery({ queryKey: ["teams-list"], queryFn: () => useServerFnListTeams() });
-  const teams = teamsQ.data ?? [];
-  const teamBySlug = useMemo(() => new Map(teams.map(t => [t.slug, t] as const)), [teams]);
   const save = useServerFn(updateDriver);
   const saveContract = useServerFn(updateDriverContract);
   const qc = useQueryClient();
   const entities = useEntityIndex();
-  const former: FormerTeam[] = Array.isArray(driver.former_teams) ? driver.former_teams : [];
 
   async function patch(p: Partial<Pick<Driver, "info_card" | "current_team_slug" | "current_team_since" | "current_team_is_reserve" | "number" | "flag"> & { former_teams: FormerTeam[] }>) {
     try {
@@ -146,6 +135,3 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function useServerFnListTeams() {
-  return listTeams();
-}
