@@ -114,9 +114,20 @@ export function TeamsList() {
                   <Link to="/tiimit/$slug" params={{ slug: t.slug }}
                     className="rounded-lg overflow-hidden border border-primary/30 hover:border-primary transition p-5 min-h-28 flex items-end"
                     style={{ background: gradientFor(t.color_key) }}>
-                    <div>
-                      <div className="flex items-center min-h-7"><Flag value={t.flag} alt={`${t.name} lippu`} className="h-6 w-auto" /></div>
-                      <div className="font-display uppercase tracking-widest">{t.name}</div>
+                    <div className="flex w-full items-center gap-3">
+                      {t.logo_url && (
+                        <img
+                          src={t.logo_url}
+                          alt={`${t.name} logo`}
+                          className="h-12 w-12 shrink-0 rounded-md border border-white/20 bg-black/50 p-1 object-contain"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center min-h-7"><Flag value={t.flag} alt={`${t.name} lippu`} className="h-6 w-auto" /></div>
+                        <div className="font-display uppercase tracking-widest">{t.name}</div>
+                      </div>
                     </div>
                   </Link>
                   {admin.isAdmin && (
