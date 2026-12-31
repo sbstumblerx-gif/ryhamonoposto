@@ -1,0 +1,97 @@
+import type { StintRace, TeamStint, TeamStintRole } from "./team-history";
+import { raceYear } from "./team-history";
+
+export async function listTeamStints(input: { driverSlug?: string; teamSlug?: string }) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let query = supabaseAdmin.from("driver_team_stints").select(
+    "id,driver_id,team_id,role,start_year,end_year,start_race_id,end_race_id,drivers!inner(slug,name),teams!inner(slug,name),start_race:races!driver_team_stints_start_race_id_fkey(name),end_race:races!driver_team_stints_end_race_id_fkey(name)"
+  );
+  if (input.driverSlug) query = query.eq("drivers.slug", input.driverSlug);
+  if (input.teamSlug) query = query.eq("teams.slug", input.teamSlug);
+  const [{ data, error }, { data: raceRows, error: raceError }] = await Promise.all([
+    query.order("start_year", { ascending: false }),
+    supabaseAdmin.from("races").select("id,name,flag,race_date,round_number"),
+  ]);
+  if (error) throw error;
+  if (raceError) throw raceError;
+  const races: StintRace[] = (raceRows ?? []).map((r: any) => ({ ...r, year: raceYear(r) }));
+  return {
+    stints: (data ?? []).map((row: any) => ({
+      id: row.id, driver_id: row.driver_id, driver_slug: row.drivers.slug, driver_name: row.drivers.name,
+      team_id: row.team_id, team_slug: row.teams.slug, team_name: row.teams.name, role: row.role as TeamStintRole,
+      start_year: row.start_year, end_year: row.end_year, start_race_id: row.start_race_id, end_race_id: row.end_race_id,
+      start_race_name: row.start_race?.name ?? null, end_race_name: row.end_race?.name ?? null,
+    })) as TeamStint[],
+    races,
+  };
+}
+
+export async function saveTeamStintRecord(input: {
+  id?: string; driver_slug: string; team_slug: string; role: TeamStintRole; start_year: number; end_year: number | null;
+  start_race_id: string | null; end_race_id: string | null;
+}) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const [{ data: driver, error: driverError }, { data: team, error: teamError }, { data: races, error: racesError }] = await Promise.all([
+    supabaseAdmin.from("drivers").select("id,slug,current_team_slug,current_team_since,current_team_is_reserve,former_teams").eq("slug", input.driver_slug).single(),
+    supabaseAdmin.from("teams").select("id,slug,current_driver_slugs,former_lineups").eq("slug", input.team_slug).single(),
+    supabaseAdmin.from("races").select("id,name,flag,race_date,round_number"),
+  ]);
+  if (driverError) throw driverError;
+  if (teamError) throw teamError;
+  if (racesError) throw racesError;
+  const raceMap = new Map((races ?? []).map((r: any) => [r.id, { ...r, year: raceYear(r) }]));
+  const start = input.start_race_id ? raceMap.get(input.start_race_id) : null;
+  const end = input.end_race_id ? raceMap.get(input.end_race_id) : null;
+  if (input.start_race_id && !start) throw new Error("Alkukilpailua ei löytynyt.");
+  if (input.end_race_id && !end) throw new Error("Päätekilpailua ei löytynyt.");
+  if (start && start.year !== input.start_year) throw new Error("Alkukilpailun vuosi ei vastaa jakson vuotta.");
+  if (end && end.year !== input.end_year) throw new Error("Päätekilpailun vuosi ei vastaa jakson päättymisvuotta.");
+  if (start && end && (start.year! > end.year! || (start.year === end.year && ((start.round_number ?? 999) > (end.round_number ?? 999))))) {
+    throw new Error("Alkukilpailu ei voi olla päätekilpailun jälkeen.");
+  }
+  if (input.end_year != null && input.end_year < input.start_year) throw new Error("Päättymisvuosi ei voi olla alkamisvuotta aiempi.");
+  const payload = {
+    driver_id: driver.id, team_id: team.id, role: input.role, start_year: input.start_year, end_year: input.end_year,
+    start_race_id: input.start_race_id, end_race_id: input.end_race_id,
+  };
+  const write = input.id
+    ? await supabaseAdmin.from("driver_team_stints").update(payload).eq("id", input.id).select().single()
+    : await supabaseAdmin.from("driver_team_stints").insert(payload).select().single();
+  if (write.error) throw write.error;
+  await syncLegacyStints(driver, team, input);
+  return write.data;
+}
+
+async function syncLegacyStints(driver: any, team: any, input: { driver_slug: string; team_slug: string; role: TeamStintRole; start_year: number; end_year: number | null }) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: all, error } = await supabaseAdmin.from("driver_team_stints").select("role,start_year,end_year,teams!inner(slug)").eq("driver_id", driver.id).order("start_year", { ascending: false });
+  if (error) throw error;
+  const rows = (all ?? []) as any[];
+  const current = rows.find(row => row.end_year == null);
+  const former = rows.filter(row => row.end_year != null).map(row => ({ slug: row.teams.slug, from: row.start_year, to: row.end_year, is_reserve: row.role === "reserve" }));
+  await supabaseAdmin.from("drivers").update({
+    current_team_slug: current?.teams?.slug ?? null,
+    current_team_since: current?.start_year ?? null,
+    current_team_is_reserve: current?.role === "reserve",
+    former_teams: former,
+  }).eq("id", driver.id);
+  const { data: teamRows, error: teamsError } = await supabaseAdmin.from("driver_team_stints").select("role,start_year,end_year,drivers!inner(slug)").eq("team_id", team.id).order("start_year", { ascending: false });
+  if (teamsError) throw teamsError;
+  const currentDrivers = (teamRows ?? []).filter((row: any) => row.end_year == null && row.role === "race").map((row: any) => row.drivers.slug).slice(0, 2);
+  const formerLineups = (teamRows ?? []).filter((row: any) => row.end_year != null && row.role === "race").map((row: any) => ({ from: row.start_year, to: row.end_year, driver_slugs: [row.drivers.slug, row.drivers.slug] }));
+  await supabaseAdmin.from("teams").update({ current_driver_slugs: currentDrivers, former_lineups: formerLineups }).eq("id", team.id);
+}
+
+export async function deleteTeamStintRecord(id: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: stint, error: readError } = await supabaseAdmin.from("driver_team_stints").select("driver_id,team_id").eq("id", id).single();
+  if (readError) throw readError;
+  const { error } = await supabaseAdmin.from("driver_team_stints").delete().eq("id", id);
+  if (error) throw error;
+  const [{ data: driver }, { data: team }] = await Promise.all([
+    supabaseAdmin.from("drivers").select("id,slug,current_team_slug,current_team_since,current_team_is_reserve,former_teams").eq("id", stint.driver_id).single(),
+    supabaseAdmin.from("teams").select("id,slug,current_driver_slugs,former_lineups").eq("id", stint.team_id).single(),
+  ]);
+  if (driver && team) await syncLegacyStints(driver, team, { driver_slug: driver.slug, team_slug: team.slug, role: "race", start_year: 2025, end_year: null });
+  return { ok: true };
+}
