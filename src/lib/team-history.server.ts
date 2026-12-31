@@ -54,6 +54,20 @@ export async function saveTeamStintRecord(input: {
     driver_id: driver.id, team_id: team.id, role: input.role, start_year: input.start_year, end_year: input.end_year,
     start_race_id: input.start_race_id, end_race_id: input.end_race_id,
   };
+  if (input.end_year == null) {
+    let previous = supabaseAdmin.from("driver_team_stints").select("id,start_year").eq("driver_id", driver.id).is("end_year", null);
+    if (input.id) previous = previous.neq("id", input.id);
+    const { data: openRows, error: openError } = await previous;
+    if (openError) throw openError;
+    for (const old of openRows ?? []) {
+      const closeYear = Math.max(old.start_year, input.start_year);
+      const { error: closeError } = await supabaseAdmin.from("driver_team_stints").update({
+        end_year: closeYear,
+        end_race_id: input.start_race_id,
+      }).eq("id", old.id);
+      if (closeError) throw closeError;
+    }
+  }
   const write = input.id
     ? await supabaseAdmin.from("driver_team_stints").update(payload).eq("id", input.id).select().single()
     : await supabaseAdmin.from("driver_team_stints").insert(payload).select().single();
