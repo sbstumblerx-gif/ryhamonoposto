@@ -183,6 +183,9 @@ export const createDriver = createServerFn({ method: "POST" }).inputValidator((d
     if (result.error) throw result.error;
     team = result.data;
     if (!team) throw new Error("Valittua tiimiä ei löytynyt.");
+    const { count, error: seatError } = await supabaseAdmin.from("driver_team_stints").select("id", { count: "exact", head: true }).eq("team_id", team.id).eq("role", "race").is("end_year", null);
+    if (seatError) throw seatError;
+    if ((count ?? 0) >= 2) throw new Error("Tiimillä on jo kaksi aktiivista kilpakuljettajaa.");
     if (team.color_key) color = team.color_key;
   }
   const slug = `${slugify(data.name)}-${Date.now().toString(36)}`;
