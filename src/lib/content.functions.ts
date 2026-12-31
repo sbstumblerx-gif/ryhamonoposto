@@ -177,9 +177,9 @@ export const createDriver = createServerFn({ method: "POST" }).inputValidator((d
   await assertAdmin();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   let color = data.color_key;
-  let team: { id: string; color_key: string | null } | null = null;
+  let team: { id: string; color_key: string | null; current_driver_slugs: unknown } | null = null;
   if (data.team_slug) {
-    const result = await supabaseAdmin.from("teams").select("id,color_key").eq("slug", data.team_slug).maybeSingle();
+    const result = await supabaseAdmin.from("teams").select("id,color_key,current_driver_slugs").eq("slug", data.team_slug).maybeSingle();
     if (result.error) throw result.error;
     team = result.data;
     if (!team) throw new Error("Valittua tiimiä ei löytynyt.");
@@ -199,6 +199,12 @@ export const createDriver = createServerFn({ method: "POST" }).inputValidator((d
     if (stintError) {
       await supabaseAdmin.from("drivers").delete().eq("id", row.id);
       throw stintError;
+    }
+    const currentSlugs = Array.isArray(team.current_driver_slugs) ? team.current_driver_slugs.filter((slug): slug is string => typeof slug === "string") : [];
+    if (!currentSlugs.includes(row.slug)) {
+      const { error: teamUpdateError } = await supabaseAdmin.from("teams")
+        .update({ current_driver_slugs: [...currentSlugs, row.slug].slice(0, 2) }).eq("id", team.id);
+      if (teamUpdateError) throw teamUpdateError;
     }
   }
   return row;
