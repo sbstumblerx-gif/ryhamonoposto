@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { updateDriver } from "@/lib/content.functions";
 import { updateDriverContract, ContractUntil, type ContractUntilValue } from "@/lib/driver-contract.functions";
 import { EditableText } from "@/components/EditableText";
@@ -20,6 +20,7 @@ type Driver = {
   contract_start_year?: number | null;
 };
 
+const YEARS = Array.from({ length: 2100 - 2025 + 1 }, (_, i) => 2025 + i);
 const CONTRACT_OPTIONS = ["none", ...Array.from({ length: 2040 - 2026 + 1 }, (_, i) => String(2026 + i)), "unknown"] as ContractUntilValue[];
 
 function contractLabel(value: ContractUntilValue | null | undefined) {
@@ -35,7 +36,7 @@ export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: b
   const qc = useQueryClient();
   const entities = useEntityIndex();
 
-  async function patch(p: Partial<Pick<Driver, "info_card" | "current_team_slug" | "current_team_since" | "current_team_is_reserve" | "number" | "flag"> & { former_teams: FormerTeam[] }>) {
+  async function patch(p: Partial<Pick<Driver, "info_card" | "number" | "flag">>) {
     try {
       await save({ data: { slug: driver.slug, ...p } });
       await qc.invalidateQueries({ queryKey: ["driver", driver.slug] });
@@ -54,8 +55,6 @@ export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: b
       toast.error(e?.message ?? "Sopimustiedon tallennus epäonnistui");
     }
   }
-
-  const currentTeam = driver.current_team_slug ? teamBySlug.get(driver.current_team_slug) : null;
 
   return (
     <div className="space-y-6">
