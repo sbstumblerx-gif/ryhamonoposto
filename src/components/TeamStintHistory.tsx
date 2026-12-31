@@ -83,11 +83,12 @@ export function TeamStintHistory({ driverSlug, teamSlug, isAdmin }: Props) {
   const grouped = useMemo(() => {
     const groups = new Map<string, TeamStint[]>();
     for (const stint of stints) {
-      const group = groups.get(stint.driver_slug) ?? [];
+      const key = `${stint.start_year}:${stint.end_year ?? "current"}:${stint.start_race_id ?? ""}:${stint.end_race_id ?? ""}`;
+      const group = groups.get(key) ?? [];
       group.push(stint);
-      groups.set(stint.driver_slug, group);
+      groups.set(key, group);
     }
-    return [...groups.entries()];
+    return [...groups.entries()].sort((a, b) => compareStintsNewestFirst(a[1][0], b[1][0]));
   }, [stints]);
 
   return (
@@ -108,10 +109,13 @@ export function TeamStintHistory({ driverSlug, teamSlug, isAdmin }: Props) {
         </div>
       ) : (
         <div className="space-y-4">
-          {grouped.map(([slug, rows]) => <section key={slug}>
-            <h4 className="mb-2 font-display uppercase tracking-widest text-xs">{rows[0]?.driver_name}</h4>
+          {grouped.map(([periodKey, rows]) => <section key={periodKey}>
+            <h4 className="mb-2 font-display uppercase tracking-widest text-xs">{stintPeriodLabel(rows[0], races)}</h4>
             <div className="space-y-2">{rows.map(stint => <article key={stint.id} className="card-dark flex flex-wrap items-center justify-between gap-3 p-3">
-              <div className="text-sm"><span className="text-muted-foreground">{stintPeriodLabel(stint, races)}</span><span className="mx-2">·</span>{stint.role === "reserve" ? "Varakuljettaja" : "Kilpakuljettaja"}</div>
+              <div className="text-sm">
+                <Link to="/kuljettajat/$slug" params={{ slug: stint.driver_slug }} className="font-display uppercase tracking-widest text-primary hover:underline">{stint.driver_name}</Link>
+                <span className="mx-2 text-muted-foreground">·</span>{stint.role === "reserve" ? "Varakuljettaja" : "Kilpakuljettaja"}
+              </div>
               {isAdmin && <div className="flex gap-2"><button onClick={() => beginEdit(stint)} className="text-xs underline">Muokkaa</button><button onClick={() => deleteRow(stint.id)} className="text-xs text-red-400 underline">Poista</button></div>}
             </article>)}</div>
           </section>)}
