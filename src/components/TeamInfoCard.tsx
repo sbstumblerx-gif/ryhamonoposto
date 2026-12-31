@@ -1,8 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listDrivers, updateTeam } from "@/lib/content.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { updateTeam } from "@/lib/content.functions";
 import { EditableText } from "@/components/EditableText";
 import { SmartText } from "@/components/SmartText";
 import { useEntityIndex } from "@/components/useEntityIndex";
@@ -10,28 +8,17 @@ import { toast } from "sonner";
 import { Flag } from "@/components/Flag";
 import { TeamStintHistory } from "@/components/TeamStintHistory";
 
-type TeamLineup = { from: number; to: number; driver_slugs: [string, string] };
 type Team = {
   slug: string;
   name: string;
   flag: string;
   info_card: string | null;
-  current_driver_slugs: unknown;
-  former_lineups: unknown;
 };
 
-const YEARS = Array.from({ length: 2100 - 2025 + 1 }, (_, i) => 2025 + i);
-
 export function TeamInfoCard({ team, isAdmin }: { team: Team; isAdmin: boolean }) {
-  const list = useServerFn(listDrivers);
   const save = useServerFn(updateTeam);
   const qc = useQueryClient();
   const entities = useEntityIndex();
-  const driversQ = useQuery({ queryKey: ["drivers"], queryFn: () => list() });
-  const drivers = driversQ.data ?? [];
-  const driverBySlug = useMemo(() => new Map(drivers.map((driver) => [driver.slug, driver] as const)), [drivers]);
-  const current = asDriverPair(team.current_driver_slugs);
-  const lineups = asLineups(team.former_lineups);
 
   async function patch(p: Partial<Pick<Team, "flag" | "info_card"> & { color_key: string; current_driver_slugs: string[]; former_lineups: TeamLineup[] }>) {
     await save({ data: { slug: team.slug, ...p } });
@@ -83,18 +70,3 @@ export function TeamInfoCard({ team, isAdmin }: { team: Team; isAdmin: boolean }
   );
 }
 
-function asDriverPair(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").slice(0, 2) : [];
-}
-
-function asLineups(value: unknown): TeamLineup[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) => {
-    if (!item || typeof item !== "object") return [];
-    const row = item as { from?: unknown; to?: unknown; driver_slugs?: unknown };
-    if (typeof row.from !== "number" || typeof row.to !== "number" || !Array.isArray(row.driver_slugs)) return [];
-    const pair = row.driver_slugs.filter((driver): driver is string => typeof driver === "string").slice(0, 2);
-    if (pair.length < 2) return [];
-    return [{ from: row.from, to: row.to, driver_slugs: [pair[0], pair[1]] as [string, string] }];
-  });
-}
