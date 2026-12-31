@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { teamQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
+import { teamQuery, teamDriverStintsQuery, plainSummary, absoluteImage, SITE_URL } from "@/lib/page-queries";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTeam, updateTeam } from "@/lib/content.functions";
@@ -21,7 +21,10 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/tiimit/$slug")({
   loader: async ({ params, context }) => {
-    const t = await context.queryClient.ensureQueryData(teamQuery(params.slug));
+    const [t] = await Promise.all([
+      context.queryClient.ensureQueryData(teamQuery(params.slug)),
+      context.queryClient.ensureQueryData(teamDriverStintsQuery(params.slug)),
+    ]);
     if (!t) throw notFound();
     return { name: t.name, content: t.content, hero: t.hero_media_url ?? t.logo_url, engine: t.engine_supplier, drivers: (t.current_driver_slugs ?? []) as string[] };
   },
