@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { listTeams, createTeam, deleteTeam, listDrivers } from "@/lib/content.functions";
+import { listTeams, createTeam, deleteTeam } from "@/lib/content.functions";
 import { listTeamStints } from "@/lib/team-history.functions";
 import { colorFor, gradientFor } from "@/lib/team-colors";
 import { useAdmin } from "@/components/admin-store";
@@ -18,14 +18,12 @@ type TeamFilter = "alpha" | "flag";
 
 export function TeamsList() {
   const list = useServerFn(listTeams);
-  const driversFn = useServerFn(listDrivers);
   const stintsFn = useServerFn(listTeamStints);
   const create = useServerFn(createTeam);
   const del = useServerFn(deleteTeam);
   const qc = useQueryClient();
   const admin = useAdmin();
   const q = useQuery({ queryKey: ["teams"], queryFn: () => list() });
-  const driversQ = useQuery({ queryKey: ["drivers"], queryFn: () => driversFn() });
   const stintsQ = useQuery({ queryKey: ["team-stints-all"], queryFn: () => stintsFn({ data: {} }) });
 
   const [name, setName] = useState("");
