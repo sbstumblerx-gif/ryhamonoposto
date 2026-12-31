@@ -9,6 +9,7 @@ import { SmartText } from "@/components/SmartText";
 import { useEntityIndex } from "@/components/useEntityIndex";
 import { toast } from "sonner";
 import { Flag } from "@/components/Flag";
+import { TeamStintHistory } from "@/components/TeamStintHistory";
 
 type FormerTeam = { slug: string; from: number; to: number; is_reserve?: boolean };
 type Driver = {
@@ -120,87 +121,7 @@ export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: b
         )}
       </div>
 
-      {/* Nykyinen tiimi */}
-      <div>
-        <div className="text-xs uppercase tracking-widest text-muted-foreground mb-2 font-display">Nykyinen tiimi</div>
-        {isAdmin ? (
-          <div className="flex gap-2 flex-wrap items-center">
-            <select value={driver.current_team_slug ?? ""} onChange={e => patch({ current_team_slug: e.target.value || null })}
-              className="bg-black/70 border border-primary/30 rounded p-2 font-display flex-1 min-w-[180px]">
-              <option value="">Ei aktiivinen</option>
-              {teams.map(t => <option key={t.slug} value={t.slug}>{t.name}</option>)}
-            </select>
-            <select value={driver.current_team_since ?? ""} onChange={e => patch({ current_team_since: e.target.value ? Number(e.target.value) : null })}
-              className="bg-black/70 border border-primary/30 rounded p-2 font-display">
-              <option value="">— vuosi —</option>
-              {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <label className="flex items-center gap-2 text-xs font-display uppercase tracking-widest text-muted-foreground">
-              <input type="checkbox" checked={!!driver.current_team_is_reserve}
-                onChange={e => patch({ current_team_is_reserve: e.target.checked })} />
-              Varakuljettaja
-            </label>
-          </div>
-        ) : currentTeam ? (
-          <Link to="/tiimit/$slug" params={{ slug: currentTeam.slug }} className="inline-flex items-center gap-3 card-dark p-3 hover:border-primary transition">
-            <span className="font-display uppercase tracking-widest text-primary">{currentTeam.name}</span>
-            {driver.current_team_since && <span className="text-xs text-muted-foreground">alkaen {driver.current_team_since}</span>}
-            {driver.current_team_is_reserve && <span className="text-xs text-muted-foreground">(varakuljettaja)</span>}
-          </Link>
-        ) : <div className="italic text-muted-foreground text-sm">Ei asetettu.</div>}
-      </div>
-
-      {/* Entiset tiimit */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground font-display">Entiset tiimit</div>
-          {isAdmin && (
-            <button onClick={() => patch({ former_teams: [...former, { slug: teams[0]?.slug ?? "", from: 2025, to: 2025 }] })}
-              className="text-xs bg-primary text-primary-foreground rounded px-3 py-1 font-display uppercase tracking-widest">+ Lisää tiimi</button>
-          )}
-        </div>
-        {former.length === 0 && !isAdmin && <div className="italic text-muted-foreground text-sm">Ei entisiä tiimejä.</div>}
-        <ul className="space-y-2">
-          {former.map((ft, i) => {
-            const team = teamBySlug.get(ft.slug);
-            return (
-              <li key={i} className="card-dark p-3 flex flex-wrap items-center gap-2">
-                {isAdmin ? (
-                  <>
-                    <select value={ft.slug} onChange={e => {
-                      const next = [...former]; next[i] = { ...ft, slug: e.target.value }; patch({ former_teams: next });
-                    }} className="bg-black/70 border border-primary/30 rounded p-2 font-display flex-1 min-w-[160px]">
-                      {teams.map(t => <option key={t.slug} value={t.slug}>{t.name}</option>)}
-                    </select>
-                    <select value={ft.from} onChange={e => { const next = [...former]; next[i] = { ...ft, from: Number(e.target.value) }; patch({ former_teams: next }); }}
-                      className="bg-black/70 border border-primary/30 rounded p-2 font-display">
-                      {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
-                    <span>–</span>
-                    <select value={ft.to} onChange={e => { const next = [...former]; next[i] = { ...ft, to: Number(e.target.value) }; patch({ former_teams: next }); }}
-                      className="bg-black/70 border border-primary/30 rounded p-2 font-display">
-                      {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-                    </select>
-                    <label className="flex items-center gap-2 text-xs font-display uppercase tracking-widest text-muted-foreground">
-                      <input type="checkbox" checked={!!ft.is_reserve}
-                        onChange={e => { const next = [...former]; next[i] = { ...ft, is_reserve: e.target.checked }; patch({ former_teams: next }); }} />
-                      Varakuljettaja
-                    </label>
-                    <button onClick={() => patch({ former_teams: former.filter((_, j) => j !== i) })}
-                      className="text-xs border border-primary/50 rounded px-2 py-1 hover:bg-primary/20">Poista</button>
-                  </>
-                ) : team ? (
-                  <>
-                    <Link to="/tiimit/$slug" params={{ slug: team.slug }} className="font-display uppercase tracking-widest text-primary hover:underline">{team.name}</Link>
-                    <span className="text-xs text-muted-foreground">{ft.from}{ft.from !== ft.to ? `–${ft.to}` : ""}</span>
-                    {ft.is_reserve && <span className="text-xs text-muted-foreground">(varakuljettaja)</span>}
-                  </>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <TeamStintHistory driverSlug={driver.slug} isAdmin={isAdmin} />
 
       {/* Vapaa teksti */}
       <div>
