@@ -3,6 +3,7 @@ import {
   getDriver, getNews, getRace, getTeam, listDrivers, listNews, listRaces, listTeams,
 } from "@/lib/content.functions";
 import { listSeasons } from "@/lib/seasons.functions";
+import { listTeamStints } from "@/lib/team-history.functions";
 
 // Shared by route loaders (server render) and page components, so the keys stay identical.
 export const newsListQuery = () => queryOptions({ queryKey: ["news"], queryFn: () => listNews() });
@@ -32,3 +33,6 @@ export function plainSummary(text: string | null | undefined, max = 160): string
 export function absoluteImage(url: string | null | undefined): string | null {
   return url && /^https:\/\//.test(url) ? url : null;
 }
+
+export const driverTeamStintsQuery = (driverSlug: string) => queryOptions({ queryKey: ["driver-team-stints", driverSlug], queryFn: () => listTeamStints({ data: { driverSlug } }) });
+export const teamDriverStintsQuery = (teamSlug: string) => queryOptions({ queryKey: ["team-driver-stints", teamSlug], queryFn: () => listTeamStints({ data: { teamSlug } }) });
