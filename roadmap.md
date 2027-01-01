@@ -11,3 +11,5 @@
 - [x] Korjaa neljä estävää tietoturvahavaintoa: ennustukset, äänet, profiilit ja fanipistetapahtumat; käyttöoikeustestit ja uusi tietoturvatarkistus läpäisty
 - [x] Lisää Sijoitusmuutos-tilasto ja tilastosijojen muutokset edellisestä kilpailusta; 8 laskentatestiä läpäisty ja oikeat tulokset sekä nuolet tarkistettu selaimessa.
 - [ ] Google AI Studio -vaihto tehty keskusteluun, klubien tekoälyyn ja tuloskuvien lukuun; toiminnan varmistus estyy Googlen HTTP 404 -vastaukseen mallilla gemini-2.5-flash.
+
+- [x] Selkeytä yläpalkki ja mobiilihaku; 320, 384, 768 ja 1280 px tarkistettu selaimessa, haku ja valikko testattu sekä estävät typecheck-virheet korjattu.

@@ -20,21 +20,13 @@ export function TeamInfoCard({ team, isAdmin }: { team: Team; isAdmin: boolean }
   const qc = useQueryClient();
   const entities = useEntityIndex();
 
-  async function patch(p: Partial<Pick<Team, "flag" | "info_card"> & { color_key: string; current_driver_slugs: string[]; former_lineups: TeamLineup[] }>) {
+  async function patch(p: Partial<Pick<Team, "flag" | "info_card"> & { color_key: string }>) {
     await save({ data: { slug: team.slug, ...p } });
     await qc.invalidateQueries({ queryKey: ["team", team.slug] });
     await qc.invalidateQueries({ queryKey: ["teams"] });
     toast.success("Tallennettu");
   }
 
-  function driverSelect(value: string, onChange: (slug: string) => void) {
-    return (
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="bg-black/70 border border-primary/30 rounded p-2 font-display flex-1 min-w-[160px]">
-        <option value="">Ei aktiivinen</option>
-        {drivers.map((driver) => <option key={driver.slug} value={driver.slug}>{driver.name}</option>)}
-      </select>
-    );
-  }
 
   return (
     <div className="space-y-6">

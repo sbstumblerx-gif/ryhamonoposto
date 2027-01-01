@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DetailBackLink } from "@/components/DetailBackLink";
 
 import { useServerFn } from "@tanstack/react-start";

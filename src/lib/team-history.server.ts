@@ -134,7 +134,7 @@ async function syncLegacyStints(driver: any, team: any, _input: { driver_slug: s
     const groups = new Map<string, { from: number; to: number; slugs: string[] }>();
     for (const row of entries.filter(row => row.end_year != null && row.role === "race")) {
       const key = `${row.start_year}:${row.end_year}`;
-      const group = groups.get(key) ?? { from: row.start_year, to: row.end_year, slugs: [] };
+      const group: { from: number; to: number; slugs: string[] } = groups.get(key) ?? { from: row.start_year, to: row.end_year, slugs: [] };
       if (!group.slugs.includes(row.drivers.slug)) group.slugs.push(row.drivers.slug);
       groups.set(key, group);
     }

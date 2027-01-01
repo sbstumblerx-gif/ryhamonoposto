@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { DetailBackLink } from "@/components/DetailBackLink";
 
 import { getGraph } from "@/lib/graphics.functions";
