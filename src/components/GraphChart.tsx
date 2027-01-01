@@ -3,7 +3,7 @@ import { Flag } from "@/components/Flag";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Point = { label: string; axisLabel?: string; value: number; round: number; teamColor?: string; teamName?: string };
-type GraphData = { title: string; subtitle: string; config: { chartType: "pie" | "bar" | "line" | "stage"; metric: string; target?: "drivers" | "teams" }; totals: { name: string; value: number; color: string; flag?: string; team?: { name?: string } }[]; series: { name: string; color: string; points: Point[]; segments?: { color: string; data: Point[] }[] }[] };
+type GraphData = { title: string; subtitle: string; config: { chartType: "pie" | "bar" | "line" | "stage" | "rating"; metric: string; target?: "drivers" | "teams" }; totals: { name: string; value: number; color: string; flag?: string; team?: { name?: string } }[]; series: { name: string; color: string; points: Point[]; segments?: { color: string; data: Point[] }[] }[] };
 const metricLabels: Record<string, string> = { points: "Pisteet", wins: "Voitot", podiums: "Podiumit", dnf: "DNF:t", dsq: "DSQ:t", dns: "DNS:t", poles: "Paalut", starts: "Startit", championships: "Maailmanmestaruudet", driverOfTheDay: "Päivän kuljettaja", fastestLaps: "Nopeimmat kierrokset", sprintPoints: "Sprinttipisteet", sprintWins: "Sprinttivoitot", sprintPodiums: "Sprinttipodiumit", sprintPoles: "Sprinttipaalut", sprintFastestLaps: "Sprintin nopeimmat kierrokset", sprintDnf: "Sprintti-DNF:t", sprintDsq: "Sprintti-DSQ:t", sprintDns: "Sprintti-DNS:t", sprintStarts: "Sprinttistartit" };
 
 function StageChart({ data, height }: { data: GraphData; height: number }) {
@@ -62,9 +62,32 @@ function StageChart({ data, height }: { data: GraphData; height: number }) {
   </div>;
 }
 
+function RatingGraph({ data }: { data: GraphData }) {
+  const entries = [...data.totals].sort((a, b) => b.value - a.value);
+  return <div className="space-y-3">
+    {entries.map((entry, index) => {
+      const rating = Math.max(1, Math.min(100, Math.round(Number(entry.value) || 1)));
+      return <div key={entry.name} className="rounded-lg border border-white/10 bg-black/30 p-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-xs text-muted-foreground">#{index + 1}</div>
+            <div className="truncate font-display uppercase tracking-widest" style={{ color: entry.color }}>{entry.flag ? `${entry.flag} ` : ""}{entry.name}</div>
+          </div>
+          <div className="shrink-0 text-3xl font-black tabular-nums" style={{ color: entry.color }}>{rating}<span className="ml-1 text-xs font-medium text-muted-foreground">/100</span></div>
+        </div>
+        <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full" style={{ width: `${rating}%`, background: `linear-gradient(90deg, ${entry.color}88, ${entry.color})` }} />
+        </div>
+      </div>;
+    })}
+    <p className="text-xs text-muted-foreground">Vertailussa käytetään kuljettajien tämänhetkisiä rating-arvoja asteikolla 1–100.</p>
+  </div>;
+}
+
 export function GraphChart({ graph, height = 440 }: { graph: GraphData; height?: number }) {
   const data = (graph as any).data ?? graph;
   if (data.config.chartType === "stage") return <StageChart data={data} height={height} />;
+  if (data.config.chartType === "rating") return <RatingGraph data={data} />;
   if (data.config.chartType === "pie") return <ResponsiveContainer width="100%" height={height}><PieChart><Pie data={data.totals} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius="66%" label={(entry: any) => `${entry.name}: ${entry.value}`}>{data.totals.map((entry: any, i: number) => <Cell key={i} fill={entry.color} />)}</Pie><Tooltip formatter={(value: number) => [value, metricLabels[data.config.metric] ?? data.config.metric]} /></PieChart></ResponsiveContainer>;
   if (data.config.chartType === "bar") return <ResponsiveContainer width="100%" height={height}><BarChart data={data.totals} margin={{ top: 10, right: 20, left: 0, bottom: 70 }}><CartesianGrid strokeDasharray="3 3" opacity={0.2} /><XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} /><YAxis allowDecimals={false} /><Tooltip formatter={(value: number) => [value, metricLabels[data.config.metric] ?? data.config.metric]} /><Bar dataKey="value" name={metricLabels[data.config.metric] ?? data.config.metric}>{data.totals.map((entry: any, i: number) => <Cell key={i} fill={entry.color} />)}<LabelList dataKey="value" position="top" fill="currentColor" /></Bar></BarChart></ResponsiveContainer>;
   const labels = [...new Set<string>(data.series.flatMap((s: any) => s.points.map((p: Point) => p.label)))];
