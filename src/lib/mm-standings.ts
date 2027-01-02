@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { rankingChanges, sortStandings, type StatLine } from "./stats-compute";
+import { colorFor } from "./team-colors";
 
 export const boxboxtoolsDriverId = z.string().trim().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/).nullable();
+export const boxboxtoolsTeamId = boxboxtoolsDriverId;
 
 export function championshipRows(current: StatLine[], previous: StatLine[]) {
   const changes = rankingChanges(current, previous, null);
@@ -10,4 +12,13 @@ export function championshipRows(current: StatLine[], previous: StatLine[]) {
     points: row.points, positionChange: changes.get(row.key) ?? null,
     wins: row.wins, podiums: row.podiums,
   }));
+}
+
+export function splitDriverName(name: string) {
+  const [firstName = "", ...lastNameParts] = name.trim().split(/\s+/);
+  return { firstName, lastName: lastNameParts.join(" ") };
+}
+
+export function teamGradient(colorKey: string | null | undefined) {
+  return { from: "#000000", to: colorFor(colorKey) };
 }
