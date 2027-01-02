@@ -1,3 +1,4 @@
+import { BoxboxtoolsDriverLink } from "./BoxboxtoolsDriverLink";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateDriver } from "@/lib/content.functions";
@@ -10,6 +11,8 @@ import { Flag } from "@/components/Flag";
 import { TeamStintHistory } from "@/components/TeamStintHistory";
 
 type Driver = {
+  id: string;
+  boxboxtools_driver_id?: string | null;
   slug: string;
   name: string;
   number: number | null;
@@ -107,6 +110,8 @@ export function DriverInfoCard({ driver, isAdmin }: { driver: Driver; isAdmin: b
           </div>
         )}
       </div>
+
+      {isAdmin && <BoxboxtoolsDriverLink slug={driver.slug} driverId={driver.id} linkedId={driver.boxboxtools_driver_id ?? null} />}
 
       <TeamStintHistory driverSlug={driver.slug} isAdmin={isAdmin} />
 

@@ -13,3 +13,5 @@
 - [ ] Google AI Studio -vaihto tehty keskusteluun, klubien tekoälyyn ja tuloskuvien lukuun; toiminnan varmistus estyy Googlen HTTP 404 -vastaukseen mallilla gemini-2.5-flash.
 
 - [x] Selkeytä yläpalkki ja mobiilihaku; 320, 384, 768 ja 1280 px tarkistettu selaimessa, haku ja valikko testattu sekä estävät typecheck-virheet korjattu.
+- [ ] Lisää Box Box Tools -kuljettajalinkitys, julkinen MM-rajapinta ja MM-tilanteet-sivu; testaa laskenta ja selaimessa.
+- [ ] Kytke Box Box Toolsin grafiikkaupote — odottaa Box Box Toolsin agentin vahvistamaa julkista upoteosoitetta.

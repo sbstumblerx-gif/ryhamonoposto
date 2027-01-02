@@ -1,3 +1,4 @@
+import { getPublicStandings } from "./mm-standings.functions";
 import { queryOptions } from "@tanstack/react-query";
 import {
   getDriver, getNews, getRace, getTeam, listDrivers, listNews, listRaces, listTeams,
@@ -36,3 +37,5 @@ export function absoluteImage(url: string | null | undefined): string | null {
 
 export const driverTeamStintsQuery = (driverSlug: string) => queryOptions({ queryKey: ["driver-team-stints", driverSlug], queryFn: () => listTeamStints({ data: { driverSlug } }) });
 export const teamDriverStintsQuery = (teamSlug: string) => queryOptions({ queryKey: ["team-driver-stints", teamSlug], queryFn: () => listTeamStints({ data: { teamSlug } }) });
+
+export const mmStandingsQuery = () => queryOptions({ queryKey: ["mm-standings"], queryFn: () => getPublicStandings(), staleTime: 30_000, refetchInterval: 30_000 });

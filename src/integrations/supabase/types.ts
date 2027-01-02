@@ -489,6 +489,7 @@ export type Database = {
       }
       drivers: {
         Row: {
+          boxboxtools_driver_id: string | null
           color_key: string
           content: string | null
           contract_start_year: number | null
@@ -511,6 +512,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          boxboxtools_driver_id?: string | null
           color_key: string
           content?: string | null
           contract_start_year?: number | null
@@ -532,6 +534,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          boxboxtools_driver_id?: string | null
           color_key?: string
           content?: string | null
           contract_start_year?: number | null

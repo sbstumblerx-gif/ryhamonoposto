@@ -4,7 +4,7 @@ import { readPublicTable } from "@/lib/public-data.server";
 const SITE = "https://ryhamonoposto.lovable.app";
 const STATIC_PATHS = [
   "/", "/mika-on-ryhamonoposto", "/kuljettajat", "/tiimit", "/kilpailut", "/uutiset",
-  "/tilastot", "/kalenteri",
+  "/mm-tilanteet", "/tilastot", "/kalenteri",
 ] as const;
 
 function xmlEscape(value: string) {

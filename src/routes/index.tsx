@@ -26,6 +26,7 @@ export const Route = createFileRoute("/")({
 });
 
 const TILES = [
+  { to: "/mm-tilanteet", label: "MM-tilanteet" },
   { to: "/kilpailut", label: "Kilpailut" },
   { to: "/kuljettajat", label: "Kuljettajat" },
   { to: "/tiimit", label: "Tiimit" },

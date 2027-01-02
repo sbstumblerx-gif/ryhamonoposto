@@ -24,6 +24,7 @@ import { Route as KuljettajatRouteImport } from './routes/kuljettajat'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MikaOnRyhamonopostoRouteImport } from './routes/mika-on-ryhamonoposto'
+import { Route as MmTilanteetRouteImport } from './routes/mm-tilanteet'
 import { Route as OmatPostauksetRouteImport } from './routes/omat-postaukset'
 import { Route as PelaaRouteImport } from './routes/pelaa'
 import { Route as PostauksetRouteImport } from './routes/postaukset'
@@ -57,6 +58,7 @@ import { Route as TilastotKokoHistoriaRouteImport } from './routes/tilastot.koko
 import { Route as UutisetIndexRouteImport } from './routes/uutiset.index'
 import { Route as UutisetSlugRouteImport } from './routes/uutiset.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicStandingsRouteImport } from './routes/api/public/standings'
 import { Route as DataKilpailutSlugRouteImport } from './routes/data.kilpailut.$slug'
 import { Route as DataKuljettajatSlugRouteImport } from './routes/data.kuljettajat.$slug'
 import { Route as DataTiimitSlugRouteImport } from './routes/data.tiimit.$slug'
@@ -139,6 +141,11 @@ const McpRoute = McpRouteImport.update({
 const MikaOnRyhamonopostoRoute = MikaOnRyhamonopostoRouteImport.update({
   id: '/mika-on-ryhamonoposto',
   path: '/mika-on-ryhamonoposto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MmTilanteetRoute = MmTilanteetRouteImport.update({
+  id: '/mm-tilanteet',
+  path: '/mm-tilanteet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmatPostauksetRoute = OmatPostauksetRouteImport.update({
@@ -307,6 +314,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStandingsRoute = ApiPublicStandingsRouteImport.update({
+  id: '/api/public/standings',
+  path: '/api/public/standings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DataKilpailutSlugRoute = DataKilpailutSlugRouteImport.update({
   id: '/kilpailut/$slug',
   path: '/kilpailut/$slug',
@@ -359,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
+  '/mm-tilanteet': typeof MmTilanteetRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
@@ -392,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/tilastot/': typeof TilastotIndexRoute
   '/uutiset/': typeof UutisetIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/standings': typeof ApiPublicStandingsRoute
   '/data/kilpailut/$slug': typeof DataKilpailutSlugRoute
   '/data/kuljettajat/$slug': typeof DataKuljettajatSlugRoute
   '/data/tiimit/$slug': typeof DataTiimitSlugRoute
@@ -414,6 +428,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
+  '/mm-tilanteet': typeof MmTilanteetRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
@@ -444,6 +459,7 @@ export interface FileRoutesByTo {
   '/tilastot': typeof TilastotIndexRoute
   '/uutiset': typeof UutisetIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/standings': typeof ApiPublicStandingsRoute
   '/data/kilpailut/$slug': typeof DataKilpailutSlugRoute
   '/data/kuljettajat/$slug': typeof DataKuljettajatSlugRoute
   '/data/tiimit/$slug': typeof DataTiimitSlugRoute
@@ -469,6 +485,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mika-on-ryhamonoposto': typeof MikaOnRyhamonopostoRoute
+  '/mm-tilanteet': typeof MmTilanteetRoute
   '/omat-postaukset': typeof OmatPostauksetRoute
   '/pelaa': typeof PelaaRoute
   '/postaukset': typeof PostauksetRoute
@@ -502,6 +519,7 @@ export interface FileRoutesById {
   '/tilastot/': typeof TilastotIndexRoute
   '/uutiset/': typeof UutisetIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/standings': typeof ApiPublicStandingsRoute
   '/data/kilpailut/$slug': typeof DataKilpailutSlugRoute
   '/data/kuljettajat/$slug': typeof DataKuljettajatSlugRoute
   '/data/tiimit/$slug': typeof DataTiimitSlugRoute
@@ -528,6 +546,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/mika-on-ryhamonoposto'
+    | '/mm-tilanteet'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
@@ -561,6 +580,7 @@ export interface FileRouteTypes {
     | '/tilastot/'
     | '/uutiset/'
     | '/.lovable/oauth/consent'
+    | '/api/public/standings'
     | '/data/kilpailut/$slug'
     | '/data/kuljettajat/$slug'
     | '/data/tiimit/$slug'
@@ -583,6 +603,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/mika-on-ryhamonoposto'
+    | '/mm-tilanteet'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
@@ -613,6 +634,7 @@ export interface FileRouteTypes {
     | '/tilastot'
     | '/uutiset'
     | '/.lovable/oauth/consent'
+    | '/api/public/standings'
     | '/data/kilpailut/$slug'
     | '/data/kuljettajat/$slug'
     | '/data/tiimit/$slug'
@@ -637,6 +659,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mcp'
     | '/mika-on-ryhamonoposto'
+    | '/mm-tilanteet'
     | '/omat-postaukset'
     | '/pelaa'
     | '/postaukset'
@@ -670,6 +693,7 @@ export interface FileRouteTypes {
     | '/tilastot/'
     | '/uutiset/'
     | '/.lovable/oauth/consent'
+    | '/api/public/standings'
     | '/data/kilpailut/$slug'
     | '/data/kuljettajat/$slug'
     | '/data/tiimit/$slug'
@@ -695,6 +719,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   MikaOnRyhamonopostoRoute: typeof MikaOnRyhamonopostoRoute
+  MmTilanteetRoute: typeof MmTilanteetRoute
   OmatPostauksetRoute: typeof OmatPostauksetRoute
   PelaaRoute: typeof PelaaRoute
   PostauksetRoute: typeof PostauksetRoute
@@ -715,6 +740,7 @@ export interface RootRouteChildren {
   KlubitunnisteTagRoute: typeof KlubitunnisteTagRoute
   KlubitIndexRoute: typeof KlubitIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicStandingsRoute: typeof ApiPublicStandingsRoute
   KlubitLiityCodeRoute: typeof KlubitLiityCodeRoute
   ApiPublicDataTableRoute: typeof ApiPublicDataTableRoute
   ApiPublicKalenteriIcsRoute: typeof ApiPublicKalenteriIcsRoute
@@ -825,6 +851,13 @@ declare module '@tanstack/react-router' {
       path: '/mika-on-ryhamonoposto'
       fullPath: '/mika-on-ryhamonoposto'
       preLoaderRoute: typeof MikaOnRyhamonopostoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mm-tilanteet': {
+      id: '/mm-tilanteet'
+      path: '/mm-tilanteet'
+      fullPath: '/mm-tilanteet'
+      preLoaderRoute: typeof MmTilanteetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/omat-postaukset': {
@@ -1058,6 +1091,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/standings': {
+      id: '/api/public/standings'
+      path: '/api/public/standings'
+      fullPath: '/api/public/standings'
+      preLoaderRoute: typeof ApiPublicStandingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/data/kilpailut/$slug': {
       id: '/data/kilpailut/$slug'
       path: '/kilpailut/$slug'
@@ -1235,6 +1275,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   MikaOnRyhamonopostoRoute: MikaOnRyhamonopostoRoute,
+  MmTilanteetRoute: MmTilanteetRoute,
   OmatPostauksetRoute: OmatPostauksetRoute,
   PelaaRoute: PelaaRoute,
   PostauksetRoute: PostauksetRoute,
@@ -1256,6 +1297,7 @@ const rootRouteChildren: RootRouteChildren = {
   KlubitunnisteTagRoute: KlubitunnisteTagRoute,
   KlubitIndexRoute: KlubitIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicStandingsRoute: ApiPublicStandingsRoute,
   KlubitLiityCodeRoute: KlubitLiityCodeRoute,
   ApiPublicDataTableRoute: ApiPublicDataTableRoute,
   ApiPublicKalenteriIcsRoute: ApiPublicKalenteriIcsRoute,

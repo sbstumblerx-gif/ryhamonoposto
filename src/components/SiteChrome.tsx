@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 type NavItem = { to: string; label: string; icon: string };
 type NavSection = { label: string; items: NavItem[] };
 const NAV_SECTIONS: NavSection[] = [
-  { label: "Data ja tilastot", items: [{to:"/kuljettajat",label:"Kuljettajat",icon:"🏎️"},{to:"/tiimit",label:"Tiimit",icon:"👥"},{to:"/kilpailut",label:"Kilpailut",icon:"🏁"},{to:"/kalenteri",label:"Kalenteri",icon:"📅"},{to:"/tilastot",label:"Tilastot",icon:"📊"},{to:"/sopimukset",label:"Sopimukset",icon:"📝"},{to:"/uutiset",label:"Uutiset",icon:"📰"}] },
+  { label: "Data ja tilastot", items: [{to:"/mm-tilanteet",label:"MM-tilanteet",icon:"🏆"},{to:"/kuljettajat",label:"Kuljettajat",icon:"🏎️"},{to:"/tiimit",label:"Tiimit",icon:"👥"},{to:"/kilpailut",label:"Kilpailut",icon:"🏁"},{to:"/kalenteri",label:"Kalenteri",icon:"📅"},{to:"/tilastot",label:"Tilastot",icon:"📊"},{to:"/sopimukset",label:"Sopimukset",icon:"📝"},{to:"/uutiset",label:"Uutiset",icon:"📰"}] },
   { label: "Yhteisö", items: [{to:"/ystavat",label:"Ystävät",icon:"👫"},{to:"/klubit",label:"Klubit",icon:"🎟️"},{to:"/aanestykset",label:"Äänestykset",icon:"🗳️"},{to:"/postaukset",label:"Postaukset",icon:"🌍"}] },
   { label: "Osallistu", items: [{to:"/sarjat",label:"Sarjat",icon:"🏁"},{to:"/veikkaa",label:"Veikkaa",icon:"🎰"},{to:"/kokoelma",label:"Kokoelma",icon:"🗂️"},{to:"/pelaa",label:"Pelaa",icon:"🎮"}] },
   { label: "Minä", items: [{to:"/profiili",label:"Profiili",icon:"👤"},{to:"/seuratut",label:"Seuratut",icon:"♥️"},{to:"/omat-postaukset",label:"Omat postaukset",icon:"📁"}] },
