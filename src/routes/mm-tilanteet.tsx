@@ -3,14 +3,7 @@ import { useEffect, useState } from "react";
 import { SITE_URL } from "@/lib/page-queries";
 
 const EMBED_ORIGIN = "https://boxboxtools.lovable.app";
-const configuredEmbedUrl = import.meta.env["VITE_BOXBOXTOOLS_STANDINGS_EMBED_URL"];
-const standingsEmbedSrc = (() => {
-  const url = new URL(configuredEmbedUrl || EMBED_ORIGIN + "/embed/standings?view=drivers");
-  if (url.protocol !== "https:" || url.origin !== EMBED_ORIGIN || url.pathname !== "/embed/standings") {
-    throw new Error("Box Box Tools standings embed must use the official HTTPS embed URL.");
-  }
-  return url.href;
-})();
+const standingsEmbedSrc = EMBED_ORIGIN + "/embed/standings?view=drivers";
 
 export const Route = createFileRoute("/mm-tilanteet")({
   head: () => ({ meta: [
