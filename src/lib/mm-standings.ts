@@ -15,7 +15,10 @@ export function championshipRows(current: StatLine[], previous: StatLine[]) {
 }
 
 export function splitDriverName(name: string) {
-  const [firstName = "", ...lastNameParts] = name.trim().split(/\s+/);
+  const normalized = name.trim();
+  const parts = normalized.split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return { firstName: null, lastName: normalized };
+  const [firstName = "", ...lastNameParts] = parts;
   return { firstName, lastName: lastNameParts.join(" ") };
 }
 

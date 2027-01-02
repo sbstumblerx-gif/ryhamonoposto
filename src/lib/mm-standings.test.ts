@@ -25,7 +25,7 @@ test("public team identifiers use the same safe identifier format", () => {
   assert.equal(boxboxtoolsTeamId.parse(null), null);
 });
 test("driver names support one-word names", () => {
-  assert.deepEqual(splitDriverName("Stumblerx"), { firstName: "Stumblerx", lastName: "" });
+  assert.deepEqual(splitDriverName("Stumblerx"), { firstName: null, lastName: "Stumblerx" });
   assert.deepEqual(splitDriverName("Jere Pöyhönen"), { firstName: "Jere", lastName: "Pöyhönen" });
 });
 test("team gradients resolve named colors and hex keys", () => {
