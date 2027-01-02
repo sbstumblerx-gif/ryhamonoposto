@@ -52,29 +52,11 @@ function ChampionshipPage() {
     <iframe
       title="Box Box Toolsin MM-tilanteet"
       src={standingsEmbedSrc}
-      sandbox="allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation-by-user-activation"
       referrerPolicy="strict-origin-when-cross-origin"
       loading="eager"
       style={{ height: embedHeight }}
       className="block w-full rounded-lg border border-primary/20"
     />
   </section>;
-}
-type Gradient = { from: string; to: string };
-type Row = {
-  key: string; slug: string | null; name: string; position: number; points: number; positionChange: number | null;
-  headshotUrl?: string | null; teamLogoUrl?: string | null; teamGradient?: Gradient;
-  logoUrl?: string | null; gradient?: Gradient;
-};
-function ChampionshipTable({ title, rows, kind }: { title: string; rows: Row[]; kind: "drivers" | "teams" }) {
-  return <div className="card-dark min-w-0 overflow-hidden"><h2 className="border-b border-primary/30 p-4 font-display text-xl">{title}</h2>
-    {rows.length === 0 ? <p className="p-4 text-muted-foreground">Tälle kaudelle ei ole vielä tuloksia.</p> : <div className="overflow-x-auto"><table className="w-full text-sm"><caption className="sr-only">{title}</caption><thead className="text-xs text-muted-foreground"><tr><th className="p-3 text-left">Sija</th><th className="p-3 text-left">{kind === "drivers" ? "Kuljettaja" : "Tiimi"}</th><th className="p-3 text-right">Pisteet</th></tr></thead><tbody>{rows.map(row => {
-      const gradient = kind === "drivers" ? row.teamGradient : row.gradient;
-      const logo = kind === "drivers" ? row.teamLogoUrl : row.logoUrl;
-      return <tr key={row.key} className="border-t border-primary/10" style={gradient ? { background: \`linear-gradient(90deg, \${gradient.from}44, \${gradient.to}22)\` } : undefined}>
-      <td className="whitespace-nowrap p-3 font-display">{row.position} <span aria-label={row.positionChange == null ? "Ei vertailusijaa" : \`Sijoitusmuutos \${row.positionChange}\`} className={row.positionChange && row.positionChange > 0 ? "text-green-400" : row.positionChange && row.positionChange < 0 ? "text-red-400" : "text-muted-foreground"}>{row.positionChange == null || row.positionChange === 0 ? "—" : \`\${row.positionChange > 0 ? "↑" : "↓"}\${Math.abs(row.positionChange)}\`}</span></td>
-      <td className="break-words p-3"><span className="flex min-w-0 items-center gap-2">{kind === "drivers" && row.headshotUrl && <img src={row.headshotUrl} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded-full object-cover" />}{kind === "teams" && logo && <img src={logo} alt="" loading="lazy" className="h-8 w-8 shrink-0 object-contain" />}{row.slug ? kind === "drivers" ? <Link to="/kuljettajat/$slug" params={{ slug: row.slug }} className="min-w-0 hover:text-primary">{row.name}</Link> : <Link to="/tiimit/$slug" params={{ slug: row.slug }} className="min-w-0 hover:text-primary">{row.name}</Link> : row.name}</span></td><td className="p-3 text-right font-display text-lg text-primary">{row.points}</td>
-    </tr>;
-    })}</tbody></table></div>}
-  </div>;
 }
