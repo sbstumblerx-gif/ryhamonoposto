@@ -21,7 +21,7 @@ export const Route = createFileRoute("/mm-tilanteet")({
     { property: "og:title", content: "MM-tilanteet | RyhäMonoposto" },
     { property: "og:description", content: "Kuljettajien ja tiimien ajantasainen mestaruustilanne." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ], links: [{ rel: "canonical", href: \`\${SITE_URL}/mm-tilanteet\` }] }),
+  ], links: [{ rel: "canonical", href: `${SITE_URL}/mm-tilanteet` }] }),
   errorComponent: () => <div className="mx-auto max-w-6xl p-6">MM-tilannetta ei voitu hakea. <Link to="/mm-tilanteet" reloadDocument className="text-primary underline">Yritä uudelleen</Link></div>,
   notFoundComponent: () => <div className="p-6">MM-tilannetta ei löytynyt.</div>,
   component: ChampionshipPage,
