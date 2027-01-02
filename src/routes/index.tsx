@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import logoAsset from "@/assets/logo.png.asset.json";
-import markAsset from "@/assets/mark.png.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listNews, listRaces } from "@/lib/content.functions";
@@ -93,7 +91,7 @@ function RaceWeekendSlider() {
 
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-5">
+      <section className="mx-auto max-w-6xl px-4 pt-3">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-display uppercase tracking-widest text-primary text-xs">Race weekendit</h2>
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground">← vieritä →</span>
@@ -149,21 +147,6 @@ function Home() {
 
   return (
     <div>
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 opacity-25" style={{ backgroundImage: `url(${markAsset.url})`, backgroundSize: "cover", backgroundPosition: "center" }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-14 text-center">
-          <img src={logoAsset.url} alt="RyhäMonoposto" className="mx-auto h-16 md:h-24 w-auto" />
-          <p className="mt-3 text-xs md:text-sm uppercase tracking-[0.3em] text-muted-foreground font-display">Viralliset kotisivut</p>
-          <Link
-            to="/mika-on-ryhamonoposto"
-            className="mt-4 inline-block text-xs uppercase tracking-widest text-primary underline-offset-4 hover:underline"
-          >
-            Mikä on RyhäMonoposto? →
-          </Link>
-        </div>
-      </section>
-
       <RaceWeekendSlider />
 
       <section className="mx-auto max-w-6xl px-4 -mt-1 pt-4">
@@ -207,6 +190,9 @@ function Home() {
             YouTube-soittolista
           </a>
         </div>
+        <Link to="/mika-on-ryhamonoposto" className="mt-6 inline-block text-xs uppercase tracking-widest text-primary underline-offset-4 hover:underline">
+          Mikä on RyhäMonoposto? →
+        </Link>
       </section>
     </div>
   );

@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from 
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import logoAsset from "@/assets/logo.png.asset.json";
+import logoAsset from "@/assets/ryhamonoposto-2027.png.asset.json";
 import { useAdmin, useAdminLogout } from "./admin-store";
 import { AiChatPanel } from "./AiChatPanel";
 import { GlobalSearch } from "./GlobalSearch";
@@ -43,7 +43,7 @@ export function SiteHeader() {
         <div className="mx-auto flex min-w-0 max-w-6xl items-center gap-1 px-2 py-2 sm:gap-2 sm:px-4">
           <SheetTrigger asChild><button type="button" aria-label="Avaa valikko" className={`inline-flex ${headerAction}`} onClick={() => setSearchOpen(false)}><Menu size={20} /></button></SheetTrigger>
           <Link to="/" aria-label="RyhäMonoposto — Etusivu" className="mr-auto flex min-w-0 items-center rounded focus-visible:ring-2 focus-visible:ring-primary lg:mr-2">
-            <img src={logoAsset.url} alt="RyhäMonoposto" className="h-auto max-h-8 w-[clamp(72px,24vw,132px)] object-contain sm:w-36" />
+            <img src={logoAsset.url} alt="RyhäMonoposto" width={1860} height={591} fetchPriority="high" className="h-auto max-h-11 w-[clamp(72px,24vw,132px)] object-contain sm:w-36" />
           </Link>
           <div className="hidden min-w-0 flex-1 lg:block"><GlobalSearch /></div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
